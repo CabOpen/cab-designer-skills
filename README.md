@@ -2,6 +2,9 @@
 Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
 SPDX-License-Identifier: Apache-2.0
 -->
+[![Guides](https://img.shields.io/badge/docs-GitHub%20Pages-blue?logo=github)](https://cabopen.github.io/cab-designer-skills/)
+[![CAB Designer Suite](https://img.shields.io/badge/docs-CAB%20Designer%20Suite-brightgreen)](https://cabinnovation.com/node/391)
+
 # CAB Designer Suite: agent skills
 
 **[CAB Designer](https://cabinnovation.com/node/391)** is a powerful
