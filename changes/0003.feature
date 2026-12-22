@@ -1,1 +1,0 @@
-:sparkles: [Repository] Add top-level documentation and governance (README, AGENTS, TOOL-ROUTING, INSTALLING-SKILLS, CONTRIBUTING, DEVELOPMENT, CODE_OF_CONDUCT, SECURITY and KNOWN_ISSUES), rendered guides under docs/, a rationale-first README linking the CAB Designer product page and shop, and keep the maintainer extraction summary local and uncommitted.

@@ -9,3 +9,16 @@ from the change fragments in `changes/`. Edit fragments, not this file, except t
 correct typographical errors.
 
 [//]: # (begin_release_notes)
+
+# 0.1.0 (2026-12-22)
+
+## Features
+
+- :sparkles: [Skills] Add the CAB Designer agent skill catalogue: the optimisation, simulation, coupling, external-interface, assessment and design-of-experiments skills, the dependability family (New Failcab, New Cabtree, New Supercab, Petricab, Cabmodel) and the umbrella router, plus a repo-scoped skill-creator requiring rationale, in-line source references and human readability, with TODO / Unverified in source abstention where manuals are silent. (#1)
+- :sparkles: [Guides] Add use-case guides that sequence the tools for real design cases, covering drone and constellation design, project, solar, wind-farm and market-garden planning, reliability assessment, degradation and wear, fault trees, Markov processes, stochastic Petri nets, Monte Carlo estimation, maintenance and spares, stress testing, multi-domain optimisation and experiment planning. (#2)
+- :sparkles: [Repository] Add top-level documentation and governance (README, AGENTS, TOOL-ROUTING, INSTALLING-SKILLS, CONTRIBUTING, DEVELOPMENT, CODE_OF_CONDUCT, SECURITY and KNOWN_ISSUES), rendered guides under docs/, a rationale-first README linking the CAB Designer product page and shop, and keep the maintainer extraction summary local and uncommitted. (#3)
+- :sparkles: [Automation] Add CDS automation and CI: skill lint, licence-header checks, news assertion, secret scanning, Dependabot labelling and auto-merge, and a manual release workflow that honours release_type, all committing as supercabot. (#4)
+
+## Improved Documentation
+
+- :memo: [Terminology] Adopt English terminology and punctuation conventions: FMECA/FMEA and dependability translations, runbooks and examples with no TP abbreviation, AND/OR for ET/OU, French UI labels and runbook titles glossed in English, no em dashes, and absolute links in installed skills. (#5)

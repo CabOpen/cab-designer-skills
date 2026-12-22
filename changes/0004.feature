@@ -1,1 +1,0 @@
-:sparkles: [Automation] Add CDS automation and CI: skill lint, licence-header checks, news assertion, secret scanning, Dependabot labelling and auto-merge, and a manual release workflow that honours release_type, all committing as supercabot.
