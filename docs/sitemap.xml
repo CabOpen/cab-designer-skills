@@ -1,4 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
+<!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+  -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://cabopen.github.io/cab-designer-skills/guides/assessing-system-reliability.html</loc>
