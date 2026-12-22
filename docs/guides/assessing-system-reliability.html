@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assessing system reliability: which dependability tool?</title>
+  <meta name="description" content="Assessing system reliability: which dependability tool? — CAB Designer Skills.">
+  <style>
+    body{font:1.1rem/1.6 system-ui,sans-serif;max-width:76ch;margin:2rem auto;padding:0 1rem}
+    a{color:#075985}pre{overflow:auto;background:#f3f4f6;padding:1rem}code{overflow-wrap:anywhere}
+    nav{border-bottom:1px solid #ccc;padding-bottom:1rem}li{margin:.4rem 0}
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "Assessing system reliability: which dependability tool?", "description": "Assessing system reliability: which dependability tool? \u2014 CAB Designer Skills.", "url": "https://cabopen.github.io/cab-designer-skills/guides/assessing-system-reliability.html"}</script>
+</head>
+<body>
+  <nav><a href="../index.html">Overview</a></nav>
+  <main><!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+<h1>Assessing system reliability: which dependability tool?</h1>
+<h2>Problem and when to use it</h2>
+<p>You must assess a system's reliability, availability or safety, but four
+different assessed quantities hide in that sentence. This guide routes by
+the <em>shape of the question</em>, using each tool's documented worked example.
+Identification of failure laws from test data is a separate prior step
+(<code>cab-designer-cabmodel</code> skill); all tools below <em>consume</em> component laws.</p>
+<table>
+<thead>
+<tr>
+<th>Your question</th>
+<th>Tool</th>
+<th>Documented exemplar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Probability of one feared event from Boolean failure combinations? Dominant basic events?</td>
+<td>New Cabtree</td>
+<td>Emergency-braking fault tree (order‑3/4 cut sets, sensor <code>c</code> critical)</td>
+</tr>
+<tr>
+<td>Availability/reliability <em>over time</em> of a repairable Markov architecture (redundancy, standby, repairers, spares)?</td>
+<td>New Supercab</td>
+<td>Hydraulic generation <code>a * (b + c)</code>, <code>R(1000 h) = 0.997985</code></td>
+</tr>
+<tr>
+<td>Dynamics with queues, shared repairers, stocks, non-exponential delays, guards? Mean availability over a mission?</td>
+<td>Petricab</td>
+<td>Repairable 1/2 system; k/n with repairer pool; standby + TAT logistics</td>
+</tr>
+<tr>
+<td>Structured risk worksheet: hazards (APR) or failure modes per component (FMECA) with criticities and actions?</td>
+<td>New Failcab</td>
+<td>AOCS APR example; avionics filter-stage enriched FMECA</td>
+</tr>
+<tr>
+<td>Laws not yet known, fit them from ALT/field data first?</td>
+<td>Cabmodel</td>
+<td>Weibull 3P + Arrhenius on censored actuator tests</td>
+</tr>
+</tbody>
+</table>
+<h2>Route 1: Static combination (New Cabtree)</h2>
+<ol>
+<li>On <code>FaultTree_Input</code>, write the Top Event expression and subsystem
+   equations (<code>G1 = a*b*c</code>, vote notation <code>2(c,d,e)</code>); iterate until the
+   check cell says <code>OK</code>.</li>
+<li>Give every basic event a distribution (<code>Exponential</code>, <code>Weibull</code>,
+   <code>Exp_Repairable</code>, <code>Exp_Periodic</code>, <code>Constant</code>, …) and click <code>Calculer</code>.</li>
+<li><code>COUPES</code> (MOCUS with cut-off) → ordered minimal cut sets on
+   <code>FaultTree_CutSets</code>; exact Top Event probability as the union of cuts.</li>
+<li>Prioritise with Birnbaum and Fussell-Vesely factors + Pareto; <code>DESSINER</code>
+   draws the IEC 61025 tree; <code>RAPPORT</code> emits the Word/PDF dossier.
+Repeated events are handled exactly (Shannon decomposition), do not
+approximate them branch-by-branch.</li>
+</ol>
+<h2>Route 2: Markov architecture (New Supercab)</h2>
+<ol>
+<li>Direct behaviour known as rates? Enter <code>MAT</code>/<code>INIT</code>/<code>ETAT</code>/<code>T</code> and read
+   <code>A(T)</code>, asymptotic availability, MTTF/MTBF/MUT/MDT immediately.</li>
+<li>Components with active/standby behaviour? Use the Boolean generator
+   (success condition, per-element active/standby rates and OFF condition,
+   <code>Actualiser</code>), or cell UDFs (<code>=Markov(...)</code>, <code>=Redondance(...)</code>,
+   <code>=RedondanceComplete(...)</code>, <code>=EvaluerSystemeGlobal(...)</code>).</li>
+<li>Larger hierarchies? <code>Architecture</code> mode: subsystems as redundancy tables
+   (with spares <code>S</code>, turnaround <code>TAT</code>, repairer mode in <code>G4:H4</code>), logical
+   structures or direct values, composed by one success equation; <code>Calculer</code>
+   then <code>Rapport</code>. The annex's hydraulic example (main pumping = active
+   1/2 redundancy, backup = standby 1/2, distribution = <code>c1*(c2+c3)</code>,
+   global <code>a * (b + c)</code>) is the template.</li>
+</ol>
+<h2>Route 3: Dynamic discrete-event system (Petricab)</h2>
+<p>Choose this when Routes 1–2 cannot say it: token/resource contention,
+repairer pools, spares logistics loops, production buffers, guarded or
+non-exponential transitions. Model places/transitions/arcs (flux or matrix
+mode), laws and guards on <code>Lois_Transitions</code>, duplicate standard cells with
+<code>Dupliquer K Plans</code> or start from <code>Generateur_Metier</code>; read <strong>mean</strong>
+availability <code>E[A]</code> (whole horizon, not at instant <code>t</code>), confidence
+intervals, costs/counters and bottlenecks on <code>Resultats_MC</code>, and verify
+behaviour on one <code>Trace_Simulation</code> life. Remember: token-count delay
+division is exact only for exponential laws (§1.1).</p>
+<h2>Route 4: Risk worksheet (New Failcab)</h2>
+<ol>
+<li>APR at concept stage: format <code>APR Standard</code>, interrogate each function
+   with the 5 guide words (cell C1 tooltip), criticity 1/2/3, barrier
+   actions with states.</li>
+<li>FMECA in detailed design: pick <code>Standard</code>, <code>CEI 812</code>, <code>MIL-STD-1629A</code> or
+   <code>Automobile</code> (automatic IPR with residual IPR); enrich components from
+   <code>Fault database</code> (temperature + Pi_E environment correction, one line
+   per failure mode).</li>
+<li>Close the loop: filter <code>Criticité=1</code> / open actions with
+   <code>Restitution &gt; Filtrer (ET/OU)</code> (<code>Sel_hhmmss</code> sheet), synthesise, and
+   issue <code>Rapport Word / PDF</code> from the filtered sheet.
+Failcab criticities/IPR are <em>prioritisation scores</em>, not probabilities,
+quantify with Routes 1–3 when a probability is required.</li>
+</ol>
+<h2>Pitfalls and abstention</h2>
+<ul>
+<li>Mixing quantities: cut-set probability (static), <code>A(T)</code> (point in time),
+  asymptotic availability, and Petricab <code>E[A]</code> (horizon mean) are four
+  different numbers; name the one you computed, every time.</li>
+<li>Boolean state explosion in Supercab (2^n states) → decompose into
+  Architecture subsystems instead of enlarging one matrix.</li>
+<li>Exact formulae/values lost as DOCX equation objects (cut-off defaults,
+  solver settings, annex parameters) are TODO / Unverified in source,
+  read them in the workbooks/manual PDFs; the skills list each case.</li>
+</ul>
+<h2>Concept references</h2>
+<p>Background reading (Wikipedia): <a href="https://en.wikipedia.org/wiki/Fault_tree_analysis">Fault tree analysis</a>, <a href="https://en.wikipedia.org/wiki/Markov_chain">Markov chain</a>, <a href="https://en.wikipedia.org/wiki/Petri_net">Petri net</a>, <a href="https://en.wikipedia.org/wiki/Failure_mode_and_effects_analysis">Failure mode and effects analysis</a>, <a href="https://en.wikipedia.org/wiki/Reliability_engineering">Reliability engineering</a>.</p>
+<p>CAB tools pages: <a href="https://www.cabinnovation.com/ingenierie/outils">Engineering tools</a>, <a href="https://cabinnovation.com/logiciels/telechargement_logiciels.html">Software downloads</a>, <a href="https://cabinnovation.com/node/391">CAB Designer product page</a>, <a href="https://www.cabinnovation.com/shop/">CAB Innovation shop</a>.</p></main>
+</body>
+</html>

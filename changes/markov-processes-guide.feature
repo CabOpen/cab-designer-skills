@@ -1,0 +1,1 @@
+Add Markov processes guide (Supercab direct/Boolean/Architecture routes, Runbook 30 state grouping, Runbook 68 switching discipline, Runbook 40 EN 61508 cross-checks) linked from the New Supercab skill.

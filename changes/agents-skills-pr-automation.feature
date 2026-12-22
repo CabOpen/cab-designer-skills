@@ -1,0 +1,1 @@
+Move skills to .agents/skills (standard location) and add PR automation: assert-news with auto-generated fragments, secret scanning, Dependabot updates with auto-labelling and auto-merge, CI identity cabot <contact@cabinnovation.com>.

@@ -1,0 +1,20 @@
+# Raw CAB Designer sources are copyright CAB Innovation: the whole
+# sources/ tree (manuals, presentations, runbook PDFs, extractions,
+# manifest) is maintainer-local only, never committed or mentioned as a
+# repo path.
+sources/
+
+# Maintainer-local extraction notes: kept on the maintainer machine for
+# provenance and audit only, never committed or linked from tracked docs.
+EXTRACTION-SUMMARY.md
+
+__pycache__/
+*.py[cod]
+
+# CDS guide rendering preview (cd-generate-docs clears this directory).
+# The published output is docs/ (GitHub Pages) and IS tracked.
+local_docs/
+
+# Skills authored in .agents/skills/ ARE tracked (standard location).
+# Copies installed into other projects by vercel-labs/skills are restored
+# from skills-lock.json there, not here.

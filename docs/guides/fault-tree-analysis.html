@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fault Tree Analysis: from a feared event down to basic failures</title>
+  <meta name="description" content="Fault Tree Analysis: from a feared event down to basic failures — CAB Designer Skills.">
+  <style>
+    body{font:1.1rem/1.6 system-ui,sans-serif;max-width:76ch;margin:2rem auto;padding:0 1rem}
+    a{color:#075985}pre{overflow:auto;background:#f3f4f6;padding:1rem}code{overflow-wrap:anywhere}
+    nav{border-bottom:1px solid #ccc;padding-bottom:1rem}li{margin:.4rem 0}
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "Fault Tree Analysis: from a feared event down to basic failures", "description": "Fault Tree Analysis: from a feared event down to basic failures \u2014 CAB Designer Skills.", "url": "https://cabopen.github.io/cab-designer-skills/guides/fault-tree-analysis.html"}</script>
+</head>
+<body>
+  <nav><a href="../index.html">Overview</a></nav>
+  <main><!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+<h1>Fault Tree Analysis: from a feared event down to basic failures</h1>
+<h2>Problem and when to use it</h2>
+<p>One feared outcome, loss of braking, loss of service, top event, and you
+need its probability, the minimal failure combinations that cause it, and
+which basic events dominate. That deductive, top-down quantification is
+<strong>Fault Tree Analysis (FTA)</strong>, standardised as CEI 61025 / ARP4761 in the
+New Cabtree manual. Concept background:
+<a href="https://en.wikipedia.org/wiki/Fault_tree_analysis">Fault tree analysis</a>,
+<a href="https://en.wikipedia.org/wiki/Reliability_engineering">Reliability engineering</a>
+(Wikipedia). Tool: <code>cab-designer-new-cabtree</code>; start from the
+<a href="index.html">guide index</a> and the
+<a href="assessing-system-reliability.html">reliability guide</a> for tool selection.</p>
+<h2>The model in one page (Manual §§1–2)</h2>
+<p>The Top Event is a Boolean function of basic events and hierarchical
+subsystems. Cabtree's gate vocabulary:</p>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ET (AND)</td>
+<td><code>*</code></td>
+<td>all inputs needed (active redundancy)</td>
+</tr>
+<tr>
+<td>OU (OR)</td>
+<td><code>+</code></td>
+<td>any input suffices (single point of failure)</td>
+</tr>
+<tr>
+<td>OU Exclusif (XOR)</td>
+<td><code>^</code></td>
+<td>exactly one</td>
+</tr>
+<tr>
+<td>NON (NOT)</td>
+<td><code>~</code></td>
+<td>inhibitor / invalidation condition</td>
+</tr>
+<tr>
+<td>VOTE k/n</td>
+<td><code>k(a,b,c...)</code></td>
+<td>k-out-of-n, auto-decomposed into canonical combinations</td>
+</tr>
+<tr>
+<td>Subsystem</td>
+<td><code>G1, G2, …</code></td>
+<td>modular blocks, recursive substitution to 30 levels</td>
+</tr>
+</tbody>
+</table>
+<p>Each basic event carries a reliability distribution (<code>Constant</code>,
+<code>Exponential</code>, <code>Exp_Repairable</code>, <code>Exp_Periodic</code>, <code>Weibull</code>, <code>Normal</code>,
+<code>Lognormal</code>, <code>Triangular</code>; parameters 1–4) giving its unavailability
+<code>Q(t)</code>. Workbook sheets: <code>FaultTree_Input</code> (expressions, laws, command
+bar), <code>FaultTree_CutSets</code> (probability, minimal cut sets, Pareto ranking),
+<code>FaultTree_Diagram</code> (vector rendering).</p>
+<p><strong>Repeated events are the trap FTA exists to handle.</strong> The same component
+appearing in several branches makes independent propagation overestimate
+risk; Cabtree instead applies Shannon pivotal decomposition with dynamic
+memoisation of reduced sub-expressions (Manual §1.1). If you hand-combine
+such a tree in a spreadsheet, that overestimate is what you'll produce,
+cf. Runbook 2's calculation-vs-simulation comparison.</p>
+<h2>Workflow</h2>
+<ol>
+<li><strong>Open and configure.</strong> <code>CABTREE.xlsm</code>, choose language (Français/
+   English/Español), tick <code>Example</code> for the aeronautical school case or
+   start blank (§3 step 1).</li>
+<li><strong>Write the logic.</strong> Top Event title + global expression (manual's
+   example form <code>(G1+G2)*~d</code>); each subsystem defined below it
+   (<code>G1 = a*b*c</code>, vote <code>G2 = G1+2(c,d,e)</code>). Iterate until the syntax check
+   cell says <code>OK</code> (undeclared variable, unbalanced parenthesis, circular
+   reference are the documented error classes).</li>
+<li><strong>Parametrise basic events</strong> (label, <code>Distribution</code>, parameters 1–4),
+   then <code>Calculer</code> for unit unavailabilities <code>Q(t)</code> propagated through
+   the tree.</li>
+<li><strong>Cut sets.</strong> <code>COUPES</code> runs MOCUS: minimal combinations triggering the
+   Top Event, absorption-simplified, ordered by criticality, with
+   sub-threshold sets discarded at the adjustable truncation cut-off
+   (the manual's default value is an equation object in extraction,
+   TODO / Unverified in source: read it in the workbook). The exact Top
+   Event probability is the exact probabilistic union of retained cuts.</li>
+<li><strong>Importance.</strong> Birnbaum factor (pure structural sensitivity,
+   independent of the event's own probability) and Fussell-Vesely factor
+   (relative contribution to global unavailability), with the combined
+   Pareto histogram/cumulative curve, this is your redesign priority list.</li>
+<li><strong>Draw and report.</strong> <code>DESSINER</code> renders the IEC 61025 vector tree
+   (AND blue, OR yellow, XOR salmon, NOT light red, vote orange; basic
+   events green, short/full designations selectable); <code>RAPPORT</code> compiles
+   the Word/PDF justification dossier (assumptions, Top Event summary,
+   unit probabilities, full cut-set/importance tables, Pareto + tree).</li>
+</ol>
+<p>Exit condition: exact <code>P(Top)</code> named, retained cut sets listed with the
+truncation threshold stated, and the dominant events identified by name.</p>
+<h2>Worked pattern (manual annex: emergency braking)</h2>
+<p>Loss of emergency deceleration on landing: main hydraulic line in series
+with an emergency line carrying 2-out-of-3 vote logic; basic events are a
+hydraulic pump (<code>Exponential</code>), regulation servovalve (<code>Weibull</code>),
+pressure sensor (<code>Exp_Repairable</code>), spoiler deployment (<code>Exp_Periodic</code>)
+and control bus (<code>Constant</code>). The manual reports the exact global
+probability, order-3 and order-4 minimal cut sets, and the pressure sensor
+as Pareto-critical (present in all cut sets). The annex's equation and
+numeric values are table/equation objects in extraction,
+TODO / Unverified in source: read them from the manual annex, do not
+reconstruct them.</p>
+<h2>Cross-checks the runbooks insist on</h2>
+<ul>
+<li><strong>Runbook 1/Runbook 2:</strong> compare FTA quantification against analytic calculation and
+  Monte Carlo simulation of the <em>same</em> system (identical elements,
+  reliability at 1000 h in Runbook 2), method agreement within tolerance
+  validates both; disagreement localises assumption errors.</li>
+<li><strong>Runbook 48:</strong> one architecture treated by several modelling tools as detail
+  requires, FTA for static combinations, Markov/Petri when repair and
+  standby dynamics enter (see the reliability guide's selection table).</li>
+<li><strong>FMECA counterpart:</strong> FTA reasons top-down from the feared event;
+  FMECA/FMECA reasons bottom-up from component modes (Runbook 42), the two
+  meet in the middle: FMECA enumerates modes FMEA-style, FTA combines
+  them into the feared event. See <a href="fmeca-fmea-analysis.html">FMECA / FMEA analysis</a>.</li>
+</ul>
+<h2>Pitfalls and abstention</h2>
+<ul>
+<li>Repeated (shared) events quantified by naive independence: overestimated
+  risk, insist on the Shannon/memoised solve (§1.1).</li>
+<li>Truncation cut-off silently discarding low-probability sets biases
+  <code>P(Top)</code> downward: state the threshold with every probability.</li>
+<li>FTA is static: repair, standby switching and sequencing over time need
+  Supercab/Petricab, not a bigger tree.</li>
+<li>Exact gate formulae, distribution parameter conventions and the cut-off
+  default are equation objects in extraction: TODO / Unverified in source.</li>
+</ul>
+<h2>Runbooks and examples for reference</h2>
+<ul>
+<li>Runbook N°1, Comparer des méthodes d'évaluation de SdF (alimentation en eau):
+  https://cabinnovation.com/sites/default/files/fichiers/TP%201.pdf</li>
+<li>Runbook N°2, Calcul vs simulation de Monte-Carlo:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%202_0.pdf</li>
+<li>Runbook N°16, Stratégie de déploiement d'une constellation de satellites:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2016.pdf</li>
+<li>Runbook N°42, AMDEC et analyses dysfonctionnelles:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2042.pdf</li>
+<li>Runbook N°48, Évaluation d'une architecture (plusieurs outils):
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2048.pdf</li>
+</ul>
+<h2>Concept references</h2>
+<p>Background reading (Wikipedia): <a href="https://en.wikipedia.org/wiki/Fault_tree_analysis">Fault tree analysis</a>, <a href="https://en.wikipedia.org/wiki/Reliability_engineering">Reliability engineering</a>, <a href="https://en.wikipedia.org/wiki/Sensitivity_analysis">Sensitivity analysis</a>.</p>
+<p>CAB tools pages: <a href="https://www.cabinnovation.com/ingenierie/outils">Engineering tools</a>, <a href="https://cabinnovation.com/logiciels/telechargement_logiciels.html">Software downloads</a>, <a href="https://cabinnovation.com/node/391">CAB Designer product page</a>, <a href="https://www.cabinnovation.com/shop/">CAB Innovation shop</a>.</p></main>
+</body>
+</html>

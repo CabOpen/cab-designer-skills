@@ -1,0 +1,1 @@
+Align BOT_USERNAME in pyproject.toml to cabot, matching the workflow git identities used for CDS commits.\n

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FMECA / FMEA analysis: failure modes, effects and criticality, bottom-up</title>
+  <meta name="description" content="FMECA / FMEA analysis: failure modes, effects and criticality, bottom-up — CAB Designer Skills.">
+  <style>
+    body{font:1.1rem/1.6 system-ui,sans-serif;max-width:76ch;margin:2rem auto;padding:0 1rem}
+    a{color:#075985}pre{overflow:auto;background:#f3f4f6;padding:1rem}code{overflow-wrap:anywhere}
+    nav{border-bottom:1px solid #ccc;padding-bottom:1rem}li{margin:.4rem 0}
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "FMECA / FMEA analysis: failure modes, effects and criticality, bottom-up", "description": "FMECA / FMEA analysis: failure modes, effects and criticality, bottom-up \u2014 CAB Designer Skills.", "url": "https://cabopen.github.io/cab-designer-skills/guides/fmeca-fmea-analysis.html"}</script>
+</head>
+<body>
+  <nav><a href="../index.html">Overview</a></nav>
+  <main><!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+<h1>FMECA / FMEA analysis: failure modes, effects and criticality, bottom-up</h1>
+<h2>Problem and when to use it</h2>
+<p>You know the components (or must list them) and need, for each one: how it
+can fail, what happens at equipment/subsystem/system level, how likely and
+how serious that is, and what to do about it. That inductive, bottom-up
+analysis is the <strong>FMECA</strong> (Failure Modes, Effects and Criticality Analysis;
+French <strong>FMECA</strong> when criticality is scored, the same Failcab workbook
+serves both words). Background:
+<a href="https://en.wikipedia.org/wiki/Failure_mode_and_effects_analysis">Failure mode and effects analysis</a>
+(Wikipedia). Tool: <code>cab-designer-new-failcab</code> (New Failcab V1); the
+executable detail is that skill. Start from the
+<a href="index.html">guide index</a>.</p>
+<blockquote>
+<p>Terminology (Runbook 42): risk identification is iterative, identify, rank by
+severity and/or occurrence probability, then treat by <strong>prevention</strong>
+actions (reduce probability) or <strong>protection</strong> actions (reduce severity).
+Runbook 42 distinguishes the <em>deductive top-down</em> route (from feared events to
+causes of any kind, the APR/Failcab functional analysis, fed by the
+5 guide words) from the <em>inductive bottom-up</em> route (elementary component
+failures → equipment → subsystem → system effects), which is the FMECA
+route below, “notably when the elementary failure modes are known or
+imposed by standards”. Failcab's APR/FMECA vocabulary follows exactly
+this split.</p>
+</blockquote>
+<h2>Step 1: Choose the format before touching the sheet</h2>
+<p>In Failcab's ribbon (<code>Étude &gt; Format</code>, manual §2.2):</p>
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>Use when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FMECA Standard</code></td>
+<td>Fast, versatile hardware analysis: Système, Bloc, Composant, Mode de panne, Taux de panne, Effets, Observable, Criticité</td>
+</tr>
+<tr>
+<td><code>FMECA CEI 812</code></td>
+<td>General international industry/rail/energy framing, with Gravité, Probabilité and resulting Criticité separated explicitly</td>
+</tr>
+<tr>
+<td><code>FMECA MIL-STD-1629A</code></td>
+<td>Aeronautics/space/defence: local effect, upper-level effect, end effect, and mode ratio</td>
+</tr>
+<tr>
+<td><code>FMECA Automobile</code></td>
+<td>AIAG-VDA automotive: G/O/D scoring with automatic IPR and residual IPR</td>
+</tr>
+<tr>
+<td><code>Nomenclature / Modes</code></td>
+<td>Building the component (BOM) list first, before enrichment</td>
+</tr>
+</tbody>
+</table>
+<h2>Step 2: Build the structure (columns A/B are automatic)</h2>
+<ol>
+<li>Open <code>Failcab.xlam</code>, choose language, tick FMECA (and <code>Exemple</code> only to
+   learn the tool on its pre-filled study).</li>
+<li>Build the tree with <code>+ Élément</code> / <code>+ Sous-élément</code> / <code>+ Risque / Panne</code>;
+   column A numbering (to 8 levels) is computed, never hand-edit it
+   (<code>Renumber</code> after any manual edit). Runbook 42's bicycle brake and Runbook 3's
+   mechatronic actuator chain (converter → computer → motor, position
+   sensor) are the didactic templates: decompose until each leaf is a
+   component whose failures you can enumerate.</li>
+<li>For hardware FMECA, list components in the <code>Composant</code> column
+   (e.g. “Condensateur C101 (tantale)”, “Diode D204”).</li>
+</ol>
+<h2>Step 3: Enrich from the failure-mode libraries</h2>
+<ol>
+<li><code>Données &gt; Enrichir étude</code> → external <code>Fault database</code> base → pick
+   Électronique / Mécanique / Fluidique workbook (bilingual FR/EN sheets;
+   sources cited by the manual: FIDES 2022, MIL-HDBK-217F, IEC TR 62380,
+   NPRD-2016, NSWC-11, OREDA, 62/35/36 modes by family set).</li>
+<li>Validate column mapping; wildcard recognition (<code>*Condensateur*tantale*</code>)
+   generates one line per failure mode with rate, % of mode, equipment
+   effects, detection means and source.</li>
+<li>Correct rates to your conditions: operating temperature and environment
+   (Pi_E 1.0 fixed ground … 25.0 missile/launch in the manual's table) via
+   the dynamic <code>Taux corrigé (h-1)</code> column (Arrhenius between the 25 °C
+   and 50 °C bases × Pi_E). Edit temperature per line for hot components.
+   FIDES contributors (temperature, thermal cycling, humidity, vibration,
+   electrical stress, Runbook 33) explain <em>why</em> these corrections exist; fitting
+   them to your own data is Cabmodel territory
+   (<a href="fitting-reliability-and-test-data.html">fitting guide</a>).</li>
+</ol>
+<h2>Step 4: Score, act, and watch the residual risk</h2>
+<ul>
+<li><strong>CEI/Standard scoring:</strong> enter criticity 1 (red/critical, corrective
+  action mandatory), 2 (orange/major) or 3 (green/minor) per the manual's
+  colour convention; MIL format additionally carries the mode ratio.</li>
+<li><strong>Automotive scoring:</strong> integer Gravité × Occurrence × Détection (1–10)
+  gives IPR automatically (≥100 red, 40–99 orange, &lt;40 green); the
+  residual <code>G′, O′, D′</code> / IPR columns prove the gain after actions.</li>
+<li>Record prevention/protection actions and their status
+  (<code>A lancer</code> / <code>En cours</code> / <code>Soldé</code>). Runbook 3's table is the pattern: feared
+  event → system effect → risk-reduction action (redundancy for a converter
+  loss; breaker/fuse for an input short-circuit threatening the shared
+  28 VDC bus).</li>
+</ul>
+<h2>Step 5: Filter, synthesise, report</h2>
+<ol>
+<li><code>Restitution &gt; Filtrer (ET/OU)</code> extracts decision scopes to a fresh
+   <code>Sel_hhmmss</code> sheet without touching the study (<code>;</code> AND, <code>|</code> OR;
+   <code>Criticité=1</code>, <code>Criticité&lt;=2 ; Etat des actions&lt;&gt;Soldé</code>,
+   <code>IPR (G×O×D)&gt;=100</code>, <code>Taux corrigé (h-1)&gt;=1E-6</code> are the manual's
+   documented examples; parent hierarchy is restored automatically).</li>
+<li><code>Restitution &gt; Synthèse</code> pivots by a chosen column (detection means,
+   alarm, owner, criticity), splitting <code>;</code>-separated alarms on request.</li>
+<li><code>Mise en page</code> then <code>Rapport Word / PDF</code> on the filtered sheet produces
+   the deliverable dossier (cover, key indicators, critical points, full
+   grid).</li>
+</ol>
+<p>Exit condition: an FMECA whose every line carries mode, effects (to the
+level your format separates), rate or score with its environment basis,
+action + status, and a filtered report scoped to the decision at hand.</p>
+<h2>When FMECA is not enough</h2>
+<ul>
+<li>IPR/criticity are <strong>prioritisation scores, not probabilities</strong>: when the
+  question becomes “probability of the feared event”, quantify with
+  New Cabtree (cut sets, importance factors), see
+  <a href="assessing-system-reliability.html">Assessing system reliability</a>.</li>
+<li>Rates are <em>consumed</em> here, not fitted: derive laws from test/field data
+  with Cabmodel first (FIDES adjustment is Runbook 33).</li>
+<li>Dynamic behaviour (repair, spares, queues) belongs to Petricab/Supercab.</li>
+</ul>
+<h2>Runbooks and examples for reference</h2>
+<ul>
+<li>Runbook N°3, Analyse de risques et évaluation de fiabilité d'un système mécatronique:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%203.pdf</li>
+<li>Runbook N°42, AMDEC et analyses dysfonctionnelles (frein de vélo):
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2042.pdf</li>
+</ul>
+<h2>Concept references</h2>
+<p>Background reading (Wikipedia): <a href="https://en.wikipedia.org/wiki/Failure_mode_and_effects_analysis">Failure mode and effects analysis</a>, <a href="https://en.wikipedia.org/wiki/Reliability_engineering">Reliability engineering</a>.</p>
+<p>CAB tools pages: <a href="https://www.cabinnovation.com/ingenierie/outils">Engineering tools</a>, <a href="https://cabinnovation.com/logiciels/telechargement_logiciels.html">Software downloads</a>, <a href="https://cabinnovation.com/node/391">CAB Designer product page</a>, <a href="https://www.cabinnovation.com/shop/">CAB Innovation shop</a>.</p></main>
+</body>
+</html>

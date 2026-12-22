@@ -1,0 +1,30 @@
+# CAB Designer Skills
+
+> Documentation for CAB Designer Skills.
+
+## Documentation
+
+- [Overview](https://cabopen.github.io/cab-designer-skills/)
+- [CAB Designer Suite: use cases and how-tos](https://cabopen.github.io/cab-designer-skills/guides/index.html)
+- [Assessing system reliability: which dependability tool?](https://cabopen.github.io/cab-designer-skills/guides/assessing-system-reliability.html)
+- [Dependability engineering: identify, quantify, cross-check, act](https://cabopen.github.io/cab-designer-skills/guides/dependability-engineering.html)
+- [Designing a drone: optimisation, uncertainty and aerodynamic coupling](https://cabopen.github.io/cab-designer-skills/guides/designing-a-drone.html)
+- [Designing experiment plans (DOE): choose the tests before running them](https://cabopen.github.io/cab-designer-skills/guides/designing-experiment-plans.html)
+- [Optimising shapes, trajectories and experiment plans](https://cabopen.github.io/cab-designer-skills/guides/designing-shapes-and-experiments.html)
+- [Evaluating production and networked systems: and comparing the methods](https://cabopen.github.io/cab-designer-skills/guides/evaluating-production-and-network-systems.html)
+- [Fault Tree Analysis: from a feared event down to basic failures](https://cabopen.github.io/cab-designer-skills/guides/fault-tree-analysis.html)
+- [Fitting reliability models to test and field data: and designing the test](https://cabopen.github.io/cab-designer-skills/guides/fitting-reliability-and-test-data.html)
+- [FMECA / FMEA analysis: failure modes, effects and criticality, bottom-up](https://cabopen.github.io/cab-designer-skills/guides/fmeca-fmea-analysis.html)
+- [Markov processes: state-transition models of repairable systems](https://cabopen.github.io/cab-designer-skills/guides/markov-processes.html)
+- [Modelling degradation and wear: from measurements to remaining life](https://cabopen.github.io/cab-designer-skills/guides/modelling-degradation-and-wear.html)
+- [Monte Carlo simulation: distributions, quantiles and rare events](https://cabopen.github.io/cab-designer-skills/guides/monte-carlo-simulation.html)
+- [Optimising across domains (MDO): chaining discipline solvers from Excel](https://cabopen.github.io/cab-designer-skills/guides/optimising-across-domains.html)
+- [Optimising maintenance and spare stocks: keep the service, cut the cost](https://cabopen.github.io/cab-designer-skills/guides/optimising-maintenance-and-spares.html)
+- [Planning a market garden for next year: cropping plan under weather and price uncertainty](https://cabopen.github.io/cab-designer-skills/guides/planning-a-market-garden.html)
+- [Planning a project and its tests: sequences, stocks and execution under uncertainty](https://cabopen.github.io/cab-designer-skills/guides/planning-a-project.html)
+- [Planning a solar plant: concentrator design, yield uncertainty and generator reliability](https://cabopen.github.io/cab-designer-skills/guides/planning-a-solar-plant.html)
+- [Planning a wind farm: layout, energy yield and availability](https://cabopen.github.io/cab-designer-skills/guides/planning-a-wind-farm.html)
+- [Quantifying uncertainty well: and monitoring health to maintain predictively](https://cabopen.github.io/cab-designer-skills/guides/quantifying-uncertainty-and-health-monitoring.html)
+- [Simulating a constellation: deployment, replenishment and availability](https://cabopen.github.io/cab-designer-skills/guides/simulating-a-constellation.html)
+- [Stochastic Petri nets: timed discrete-event dynamics with Petricab](https://cabopen.github.io/cab-designer-skills/guides/stochastic-petri-nets.html)
+- [Stress-testing a system: accelerated tests, worst cases and extreme events](https://cabopen.github.io/cab-designer-skills/guides/stress-testing-a-system.html)

@@ -1,0 +1,1 @@
+Add multi-domain optimisation guide and chaining reference from NT-CAB-EXT-2026-006, document the Hector market-garden coupling, and add verified Wikipedia concept and CAB tools-page references to all guides.

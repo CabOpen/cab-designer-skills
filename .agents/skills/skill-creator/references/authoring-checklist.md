@@ -1,0 +1,56 @@
+<!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+# Skill authoring checklist
+
+Run through this list (mirrored in `scripts/lint_skills.py` where automatable)
+before submitting a new or edited skill.
+
+## Grounding
+
+- [ ] Every behaviour claim cites `User Manual EN §x.y (p. n)`, the French
+      manual equivalently, or `Presentation V.2, slide n`.
+- [ ] No CLI flag, menu, law parameter, file format or API appears that is
+      absent from [[CAB Designer](https://cabinnovation.com/node/391) product page](https://cabinnovation.com/node/391).
+- [ ] Gaps are `TODO / Unverified in source` with the exact section/slide to
+      confirm, and logged in
+      [KNOWN_ISSUES.md](https://github.com/CabOpen/cab-designer-skills/blob/main/KNOWN_ISSUES.md).
+- [ ] Source conflicts record both readings; manuals outrank the
+      machine-translated presentation.
+- [ ] Upstream spellings preserved verbatim (`Optimization`, `Penality`
+      [sic], `Fischer`/`Fisher_matrix`, `Init/End`, `.xlam`, `.bat`).
+
+## Structure
+
+- [ ] Frontmatter: `name` matches the directory; `description` has trigger
+      phrases and a "Do not use for …" clause; `metadata.scope` is `tool`
+      (or `repo` for skill-creator only); `metadata.references` present.
+- [ ] Sections: When to use / when not to use (with disambiguation),
+      Preconditions, Core workflow (ending in exit conditions), Inputs and
+      outputs, Failure modes and abstention, References.
+- [ ] Detail lives in `references/`, linked, not pasted into `SKILL.md`.
+- [ ] Human-readable as well as agent-actionable: rationale given for each
+      workflow/step (why, and what goes wrong otherwise), sources cited in
+      line at the claim, acronyms expanded at first use, full sentences.
+      Exact names, numbered steps and exit conditions are not softened by
+      the explanatory prose.
+- [ ] Routing docs updated if boundaries changed:
+      [README.md](https://github.com/CabOpen/cab-designer-skills/blob/main/README.md) catalogue and
+      [TOOL-ROUTING.md](https://github.com/CabOpen/cab-designer-skills/blob/main/TOOL-ROUTING.md).
+
+## Language and hygiene
+
+- [ ] British English prose (*optimisation*, *behaviour*, *catalogue*,
+      *licence* as noun, *authorise*, *customise*, *summarise*); identifiers
+      and quoted upstream labels exempt.
+- [ ] Relative links resolve; no absolute `C:\` paths in committed docs.
+- [ ] No raw source PDFs or extracted text committed (see MANIFEST licence
+      note) and no unrelated files added.
+
+## Validation and versioning
+
+- [ ] `python scripts/lint_skills.py` passes (or failures are reported).
+- [ ] CDS change fragment(s) added under `changes/`, exactly one fragment
+      per distinct change (never bundle changes, never reuse a fragment).
+- [ ] Report states which checks could not be run, per AGENTS.md.

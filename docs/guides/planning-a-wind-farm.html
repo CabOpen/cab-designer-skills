@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Planning a wind farm: layout, energy yield and availability</title>
+  <meta name="description" content="Planning a wind farm: layout, energy yield and availability — CAB Designer Skills.">
+  <style>
+    body{font:1.1rem/1.6 system-ui,sans-serif;max-width:76ch;margin:2rem auto;padding:0 1rem}
+    a{color:#075985}pre{overflow:auto;background:#f3f4f6;padding:1rem}code{overflow-wrap:anywhere}
+    nav{border-bottom:1px solid #ccc;padding-bottom:1rem}li{margin:.4rem 0}
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "Planning a wind farm: layout, energy yield and availability", "description": "Planning a wind farm: layout, energy yield and availability \u2014 CAB Designer Skills.", "url": "https://cabopen.github.io/cab-designer-skills/guides/planning-a-wind-farm.html"}</script>
+</head>
+<body>
+  <nav><a href="../index.html">Overview</a></nav>
+  <main><!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+<h1>Planning a wind farm: layout, energy yield and availability</h1>
+<h2>Problem and when to use it</h2>
+<p>You are planning a wind farm: how many turbines, where, which model, what
+spacing, and what maintenance organisation keeps production up. <strong>Honesty
+note first:</strong> no wind-farm case, product or example was found in the CAB
+sources searched (product downloads page, CAB Energie pages, manuals,
+runbook list, 2026-12-22). This guide is therefore a <em>composed</em> use
+case, every step uses only documented <a href="https://cabinnovation.com/node/391">Cab Designer</a>/dependability mechanics applied
+to the operator's own wind model. It claims no CAB wind precedent.</p>
+<p>Tools by step: <code>cab-designer-optimisation</code> (layout/count search),
+<code>cab-designer-simulation</code> + coupling (wind/resource uncertainty),
+<code>cab-designer-external-interface</code> (external wake/flow/power-curve codes,
+same pattern as the documented Xfoil/GRIF couplings),
+<code>cab-designer-new-supercab</code>/<code>cab-designer-petricab</code> (availability and
+maintenance logistics, compare Runbook N°34, <em>production availability of an oil
+field</em>, the closest documented analogue: a field of producing units whose
+availability is the question).</p>
+<h2>Step 1: Deterministic layout search</h2>
+<ol>
+<li>Your Excel calculation computes annual energy production (AEP) and cost
+   from layout variables: turbine count and positions/spacing, hub height,
+   rotor diameter, turbine model choice. Wake losses and terrain effects
+   live in <em>your</em> calculation or an external code (Step 3), Cab Designer
+   optimises the workbook, it supplies no wake model.</li>
+<li><code>DATA</code>: counts as <code>Integer</code>, spacing/height/diameter as <code>Real</code>, turbine
+   model catalogue choice as <code>Alphanumeric</code> (documented use: selecting a
+   catalogue entry/database row). Keep decision count within the
+   presentation's "&lt; 100 spreadsheet parameters" envelope only as that
+   slide's claim, the manual states no limit (extraction summary).</li>
+<li><code>RESULT</code>/<code>Objective</code>: maximise AEP per unit cost, or minimise levelised
+   cost proxy, constrained by land boundary, setback/noise limits, grid
+   connection capacity and budget inequalities (penalty or barrier).</li>
+<li>Optimise (GA loops + simplex on real variables; <code>Reset</code> vs warm start),
+   then inspect 2D curves of <code>Objective</code> vs spacing before freezing layout.</li>
+</ol>
+<p>Exit condition: layout + AEP/cost under deterministic resource assumptions,
+with every constraint's margin stated.</p>
+<h2>Step 2: Resource uncertainty (simulation, then coupling)</h2>
+<ol>
+<li>Declare wind-speed/resource inputs as <code>RANDOM</code> variables under a law the
+   operator selects and justifies from site data (the documented vocabulary
+   includes <code>Weibull</code>, the usual wind choice, via the Help button's
+   parameter convention), plus availability/price uncertainties as needed.</li>
+<li>Outputs in <code>SIMULATION_RESULTS</code>: mean AEP, standard deviation, a poor-year
+   quantile, probability of missing a contracted energy threshold.</li>
+<li>If the layout must be robust, couple and optimise the statistic (mean
+   with rough-then-fine, or the quantile directly). As with the drone guide
+   (slide 17), budget: evaluations × simulations per evaluation is the cost
+   driver, state both numbers.</li>
+</ol>
+<p>Exit condition: poor-year yield (quantile/threshold probability) for the
+retained layout, not only the mean.</p>
+<h2>Step 3: External flow/wake solver (only if you have one)</h2>
+<p>If wake/terrain CFD lives in an external Windows code, follow the
+documented Xfoil/GRIF patterns exactly: sequential <code>Write</code>/<code>Launch</code>/
+<code>LaunchWait</code>/<code>Wait</code>/<code>Read</code>/<code>Calculation</code> columns (<code>External_Application = 1</code>),
+results read back into the criterion cells or <code>Result_value</code> if the external
+tool itself Monte-Carlo-simulates. Without such a code, keep wakes in your
+workbook calc (Step 1), do not invent an interface.</p>
+<h2>Step 4: Availability and maintenance organisation</h2>
+<ol>
+<li>Repairable architecture with spares/repair crews: Petricab
+   (turbines as units, repairer pool, spare-parts stock and turnaround,
+   the standby-with-stock generator pattern, Annexe B.2) or New Supercab
+   (<code>=Redondance(...)</code>/<code>=RedondanceComplete(m, N, S, ...)</code> with repairer
+   mode), see the <a href="assessing-system-reliability.html">reliability guide</a>.</li>
+<li>Static safety case (e.g. loss-of-production event combinations): New
+   Cabtree cut sets and importance factors.</li>
+<li>Feed availability back as a derating/constraint in Steps 1–2 if the
+   investment case needs net (not gross) AEP. Literature analogue found:
+   Runbook N°34 treats production availability of an oil field, same shape,
+   different asset.</li>
+</ol>
+<p>Exit condition: availability basis (markov vs mean-over-horizon) named,
+availabilities not multiplied into AEP without stating the coupling step.</p>
+<h2>Pitfalls and abstention</h2>
+<ul>
+<li>Label every wind-specific number/model as operator-supplied: rotor power
+  curves, wake decay, wind distributions and prices are <em>your</em> engineering,
+  not Cab Designer content; the suite contributes search, sampling under
+  named laws, coupling and the dependability evaluators.</li>
+<li>Do not present <code>E[A]</code> (Petricab) as point availability, or a mean AEP as a
+  guaranteed yield, pair means with quantiles.</li>
+<li>Turbine-count decisions interact multiplicatively with cost of compute:
+  each added layout dimension multiplies evaluations × simulations; use
+  coupled rough-then-fine on means and state the screening risk level.</li>
+</ul>
+<h2>Concept references</h2>
+<p>Background reading (Wikipedia): <a href="https://en.wikipedia.org/wiki/Wind_farm">Wind farm</a>, <a href="https://en.wikipedia.org/wiki/Weibull_distribution">Weibull distribution</a>, <a href="https://en.wikipedia.org/wiki/Monte_Carlo_method">Monte Carlo method</a>.</p>
+<p>CAB tools pages: <a href="https://www.cabinnovation.com/ingenierie/outils">Engineering tools</a>, <a href="https://cabinnovation.com/logiciels/telechargement_logiciels.html">Software downloads</a>, <a href="https://www.cabinnovation.com/shop/">CAB Innovation shop</a>.</p></main>
+</body>
+</html>

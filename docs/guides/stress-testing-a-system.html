@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stress-testing a system: accelerated tests, worst cases and extreme events</title>
+  <meta name="description" content="Stress-testing a system: accelerated tests, worst cases and extreme events — CAB Designer Skills.">
+  <style>
+    body{font:1.1rem/1.6 system-ui,sans-serif;max-width:76ch;margin:2rem auto;padding:0 1rem}
+    a{color:#075985}pre{overflow:auto;background:#f3f4f6;padding:1rem}code{overflow-wrap:anywhere}
+    nav{border-bottom:1px solid #ccc;padding-bottom:1rem}li{margin:.4rem 0}
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "Stress-testing a system: accelerated tests, worst cases and extreme events", "description": "Stress-testing a system: accelerated tests, worst cases and extreme events \u2014 CAB Designer Skills.", "url": "https://cabopen.github.io/cab-designer-skills/guides/stress-testing-a-system.html"}</script>
+</head>
+<body>
+  <nav><a href="../index.html">Overview</a></nav>
+  <main><!--
+SPDX-License-Identifier: Apache-2.0
+-->
+<h1>Stress-testing a system: accelerated tests, worst cases and extreme events</h1>
+<h2>Problem and when to use it</h2>
+<p>You want to learn how a system behaves <em>at its limits</em>, by accelerating
+ageing, sweeping parameters to their corners, simulating rare extremes, or
+running sensitivity (step-stress) tests on items destroyed by use. No single
+<a href="https://cabinnovation.com/node/391">CAB Designer</a> feature is named “stress testing” in the sources; this guide
+composes the documented patterns that do exactly that job. Pick the route
+by what you can actually apply to the system:</p>
+<table>
+<thead>
+<tr>
+<th>What you can do</th>
+<th>Route</th>
+<th>Tools/skills</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Apply aggravated environments (temperature, vibration, humidity…) and measure failures/degradation</td>
+<td>1. Accelerated life testing</td>
+<td>Cabmodel; test-design runbooks</td>
+</tr>
+<tr>
+<td>Sweep parameters/combinations in the model to find worst cases</td>
+<td>2. Worst-case &amp; sensitivity sweeps</td>
+<td>Optimisation, Assessment/Curve, DOE</td>
+</tr>
+<tr>
+<td>Simulate extremes that are too rare/expensive to wait for</td>
+<td>3. Rare-event &amp; tail estimation</td>
+<td>Simulation, coupling</td>
+</tr>
+<tr>
+<td>Test items that are destroyed by functioning (single-shot)</td>
+<td>4. Sensitivity testing</td>
+<td>Optimisation (D-optimal design)</td>
+</tr>
+<tr>
+<td>Enumerate stressors and degraded modes systematically</td>
+<td>5. Scenario stress via dependability models</td>
+<td>Failcab guide words; Petricab/Supercab scenarios</td>
+</tr>
+</tbody>
+</table>
+<p>Start from the <a href="index.html">guide index</a>; fitting machinery is detailed in
+<a href="fitting-reliability-and-test-data.html">Fitting reliability and test data</a>.</p>
+<h2>Route 1: Accelerated life/stress testing (ALT)</h2>
+<p>Principle (Cabmodel manual §1.1): run controlled, aggravated conditions so
+failure mechanisms appear sooner, then convert observed durations to
+reference-use conditions through physical acceleration laws (Arrhenius,
+Norris-Landzberg, Peck, Basquin, Eyring, Coffin-Manson, Cabmodel §1.3;
+FIDES Cox form in Runbook 33). Runbook N°21 teaches the Standard Accelerated Life
+(SVA) model against the Cox model (Runbook 19/Runbook 33 family) on a 70 °C test of
+21 items (18 failures, 3 suspensions in its worked data).</p>
+<ol>
+<li>Choose stress covariates from the failure physics (Runbook 53's example: a
+   mechatronic measuring equipment degrading to a 20 000 tolerance level,
+   driven by temperature and vibration; nominal 20 °C / 2 Grms, qualified
+   to 90 °C / 12 Grms, those are <em>its</em> numbers, not limits to copy).</li>
+<li><em>Plan</em> the test before running it: Runbook N°64 optimises accelerated-test
+   planning (temperature + fatigue) by D-optimality, reliability as a
+   2-parameter Weibull each coupled to Arrhenius (temperature) and Basquin
+   (vibration), improving result precision or cutting test count; the
+   “Caboum” method is the Runbook's planning approach. Runbook N°53 builds the
+   accelerated plan for degradation-measured equipment specifically.</li>
+<li>Run the campaign lean: Runbook N°71 implements and optimises an accelerated
+   reliability campaign (cost reduction for electronics presumed not
+   wear-dominated; its framing is a mission-capability demonstration, not
+   a success-probability evaluation, read it before quoting one).
+   Runbook N°82 optimises the sizing of a reliability test itself.</li>
+<li>Fit with Cabmodel (<code>Fitting</code> branch): exact/censored durations
+   (right/left/interval), degradation trajectories where measured;
+   read AIC/BIC, B10/B50/MTTF at reference conditions, Fisher intervals.
+   Runbook N°39 examines an apparent contradiction in acceleration factors for
+   normal/lognormal laws, verify factor definitions before extrapolating.</li>
+</ol>
+<p>Exit condition: a law <em>at use conditions</em>, with acceleration laws named,
+stresses actually applied recorded, and intervals, plus the test plan
+(D-optimality basis) that produced the data.</p>
+<h2>Route 2: Worst-case and sensitivity sweeps in the model</h2>
+<ol>
+<li>Runbook N°10 (worst-case analysis of a magnetoresistive sensor) is the
+   template: establish the output function over the parameter ranges and
+   bound the precision in the worst corner before optimising anything.</li>
+<li>In Cab Designer: use <em>Assessment</em> for single configurations and
+   <em>2D/3D Curve</em> for the performance function vs one/two real/integer
+   parameters (optimisation skill area §5.1–5.2); use DOE planning
+   (Runbook 61/62, D-optimal designs) to place sweep points economically.</li>
+<li>For schedules/plans, Runbook N°47's pattern makes robustness explicit:
+   deterministic optimum first, then simulate duration bands
+   (−10 %/+20 % style, per project risk analysis), then couple to find a
+   schedule robust to those hazards.</li>
+</ol>
+<h2>Route 3: Rare and extreme events in simulation</h2>
+<ol>
+<li>Declare the stressed/rare quantities as <code>SIMULATION_RESULTS</code> outputs:
+   probability below/above a threshold, extreme quantile. Plain Monte
+   Carlo (simulation skill) is the baseline estimator.</li>
+<li>When the event is rare, Runbook N°15's variance reduction (stratified and
+   importance sampling, concentrating draws where the action is,
+   reweighted) tightens intervals and shortens runs; it benchmarks the
+   techniques against analytic results (resistance/stress, voting
+   reliability, 1-out-of-2 availability) and states limitations.</li>
+<li>For tails beyond your sample, Runbook N°26 (extreme-value theory) models the
+   tail from scarce observations; Runbook N°17 (Wilks, bootstrap) bounds output
+   quantiles distribution-free. State estimator and sample basis with
+   every extreme figure.</li>
+<li>To <em>design against</em> the extreme, couple optimisation to the quantile or
+   threshold-exceedance statistic directly (coupling skill).</li>
+</ol>
+<h2>Route 4: Sensitivity (step-stress) testing of one-shot items</h2>
+<p>Runbook N°60 treats pyrotechnic (single-shot, destroyed on use) systems:
+estimate the reliability-law parameters (threshold location/spread) from
+sensitivity tests, improving Neyer's D-optimal method with a global
+optimisation tool. The transferable pattern: encode stimulus levels as
+decision variables, criterion = D-optimality/information of the planned
+test series, optimise the sequence of levels with Cab Designer
+optimisation, then fit the response law (Cabmodel branch as appropriate).
+A Bayesian-treatment version of Runbook 60 also exists (linked below).</p>
+<h2>Route 5: Stress scenarios at system level</h2>
+<ol>
+<li>Enumerate stressors with New Failcab's guided APR (5 guide words,
+   notably degraded functioning and <em>sensitivity to the environment</em>):
+   the worksheet question “is the system vulnerable to gel, vibration,
+   humidity, lightning…?” becomes your scenario list.</li>
+<li>Replay each scenario in the dynamic model: Petricab (loss of repairer,
+   spares depletion, buffer saturation, token/guard scenarios) or
+   Supercab (degraded rates, standby disabled). Compare mean availability
+   and cost counters vs the unstressed baseline; keep point-in-time vs
+   horizon-mean availability straight (see the reliability guide).</li>
+</ol>
+<h2>Pitfalls and abstention</h2>
+<ul>
+<li>Acceleration only helps while the <em>same</em> mechanism dominates: extreme
+  stress that introduces new physics invalidates extrapolation, the
+  fitted law's validity range is the tested range (Runbook 21/39 cautions).</li>
+<li>Variance-reduction and EVT numbers are only as good as their estimator
+  assumptions; benchmark against analytic/plain-Monte Carlo where possible
+  (Runbook 15's own method).</li>
+<li>“Worst case” from a 2D curve is conditional on everything else held
+  fixed, say so; multi-parameter corners need DOE/coupling, not sweeps.</li>
+<li>Exact Runbook 60 Neyer/Caboum formulations and Runbook 82 sizing rules are in the
+  PDFs; this guide cites their objectives/methods, not reconstructed
+  formulae (TODO / Unverified in source for the formulae themselves).</li>
+</ul>
+<h2>Runbooks and examples for reference</h2>
+<ul>
+<li>Runbook N°10, Analyse pire cas d'un capteur magnétique:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2010_0.pdf</li>
+<li>Runbook N°15, Réduction de variance:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2015.pdf</li>
+<li>Runbook N°17, Estimation d'un quantile (Wilks, bootstrap):
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2017.pdf</li>
+<li>Runbook N°21, Les essais accélérés:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2021.pdf</li>
+<li>Runbook N°26, Théorie des valeurs extrêmes:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2026.pdf</li>
+<li>Runbook N°47, Ordonnancement robuste:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2047.pdf</li>
+<li>Runbook N°53, Plan d'essai accéléré sous dégradation:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2053.pdf</li>
+<li>Runbook N°60, Sensibilité et fiabilité des systèmes pyrotechniques:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2060_0.pdf
+  (Bayesian v2: https://cabinnovation.com/sites/default/files/fichiers/TP%2060%20V2.pdf)</li>
+<li>Runbook N°64, Planification optimale d'essais accélérés (usure):
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2064.pdf</li>
+<li>Runbook N°71, Campagne d'essais accélérés de fiabilité:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2071.pdf</li>
+<li>Runbook N°82, Optimisation du dimensionnement d'un essai de fiabilité:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2082_0.pdf</li>
+</ul>
+<h2>Concept references</h2>
+<p>Background reading (Wikipedia): <a href="https://en.wikipedia.org/wiki/Accelerated_life_testing">Accelerated life testing</a>, <a href="https://en.wikipedia.org/wiki/Sensitivity_analysis">Sensitivity analysis</a>, <a href="https://en.wikipedia.org/wiki/Extreme_value_theory">Extreme value theory</a>, <a href="https://en.wikipedia.org/wiki/Importance_sampling">Importance sampling</a>.</p>
+<p>CAB tools pages: <a href="https://www.cabinnovation.com/ingenierie/outils">Engineering tools</a>, <a href="https://cabinnovation.com/logiciels/telechargement_logiciels.html">Software downloads</a>, <a href="https://www.cabinnovation.com/shop/">CAB Innovation shop</a>.</p></main>
+</body>
+</html>

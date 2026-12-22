@@ -1,0 +1,91 @@
+#
+# Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+[ProjectConfig]
+MASTER_BRANCH = "main"
+BOT_USERNAME = "cabot"
+BOT_EMAIL = "contact@cabinnovation.com"
+ORGANISATION = "CAB Innovation"
+ORGANISATION_EMAIL = "contact@cabinnovation.com"
+COPYRIGHT_START_DATE = 2026
+PROJECT_NAME = "CAB Designer Skills"
+PACKAGE_NAME = "cab-designer-skills"
+PROJECT_UUID = '7c8fe7b8-8ebd-4711-b844-9c71e82ed6bd'
+PROJECT_ROOT = "."
+NEWS_DIR = "changes/"
+SOURCE_DIR = ".agents/skills"
+AUTOGENERATE_NEWS_FILE_ON_DEPENDENCY_UPDATE = true
+DEPENDENCY_UPDATE_BRANCH_PATTERN = '^dependabot/[^/]+/(?P<DEPENDENCY>.+)$'
+DEPENDENCY_UPDATE_NEWS_MESSAGE = "Dependency upgrade: {message}"
+DEPENDENCY_UPDATE_NEWS_TYPE = "bugfix"
+RELEASE_BRANCH_PATTERN = "^release.*$"
+VERSION_FILE_PATH = "version.properties"
+CHANGELOG_FILE_PATH = "CHANGELOG.md"
+PROGRAMMING_LANGUAGE = "CI"
+MODULE_TO_DOCUMENT = "."
+DOCUMENTATION_DEFAULT_OUTPUT_PATH = "docs"
+DOCUMENTATION_PRODUCTION_OUTPUT_PATH = "docs"
+DOCUMENTATION_SITE_URL = "https://cabopen.github.io/cab-designer-skills/"
+DOCUMENTATION_GUIDES_DIR = "guides"
+DOCUMENTATION_GUIDES_OUTPUT_FOLDER = "guides"
+GENERATE_LICENSING_SUMMARY_ON_RELEASE = false
+TAG_LATEST = true
+
+[AutoVersionConfig]
+CONFIG_NAME = "DEFAULT"
+PRERELEASE_TOKEN = "beta"
+BUILD_TOKEN = "dev"
+TAG_TEMPLATE = "v{version}"
+targets = [ "version.properties", ]
+
+[AutoVersionConfig.key_aliases]
+Version = "VERSION_KEY"
+MajorVersion = "major"
+MinorVersion = "minor"
+PatchVersion = "patch"
+CommitHash = "COMMIT"
+
+[AutoVersionConfig.trigger_patterns]
+major = "changes/*.major"
+minor = "changes/*.feature"
+patch = "changes/*.bugfix"
+
+[tool.towncrier]
+directory = "changes"
+filename = "CHANGELOG.md"
+package = "cab_designer_skills"
+title_format = "# {version} ({project_date})"
+start_string = """
+[//]: # (begin_release_notes)
+"""
+
+[[tool.towncrier.type]]
+directory = "major"
+name = "Major changes"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "feature"
+name = "Features"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "bugfix"
+name = "Bugfixes"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "doc"
+name = "Improved Documentation"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "removal"
+name = "Deprecations and Removals"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "misc"
+name = "Misc"
+showcontent = false

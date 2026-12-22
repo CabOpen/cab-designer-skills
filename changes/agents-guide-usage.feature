@@ -1,0 +1,1 @@
+Rework AGENTS.md around using the repository to drive the CAB Designer Suite (prerequisites, skill installation, tool selection, standard agent loop); authoring guidance retained as a secondary section.

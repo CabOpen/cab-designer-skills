@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Designing a drone: optimisation, uncertainty and aerodynamic coupling</title>
+  <meta name="description" content="Designing a drone: optimisation, uncertainty and aerodynamic coupling — CAB Designer Skills.">
+  <style>
+    body{font:1.1rem/1.6 system-ui,sans-serif;max-width:76ch;margin:2rem auto;padding:0 1rem}
+    a{color:#075985}pre{overflow:auto;background:#f3f4f6;padding:1rem}code{overflow-wrap:anywhere}
+    nav{border-bottom:1px solid #ccc;padding-bottom:1rem}li{margin:.4rem 0}
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "Designing a drone: optimisation, uncertainty and aerodynamic coupling", "description": "Designing a drone: optimisation, uncertainty and aerodynamic coupling \u2014 CAB Designer Skills.", "url": "https://cabopen.github.io/cab-designer-skills/guides/designing-a-drone.html"}</script>
+</head>
+<body>
+  <nav><a href="../index.html">Overview</a></nav>
+  <main><!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+<h1>Designing a drone: optimisation, uncertainty and aerodynamic coupling</h1>
+<h2>Problem and when to use it</h2>
+<p>You are sizing a drone (geometry, mass, energy, aerodynamics) and want the
+<em>best</em> configuration, robust to uncertain operating conditions. The CAB
+Designer presentation reports this class of result directly: hybridisation
+of global and local search found <strong>+30 % elongation (&gt;500 km) for the 4 kg
+Cabiota electric drone</strong> (Presentation V.2, slide 10). That slide gives the
+outcome, not the model layout, so this guide sequences the documented
+workflows that produce such a study, and flags where the sources stop.</p>
+<p>Tools: <code>cab-designer-optimisation</code>, <code>cab-designer-simulation</code>,
+<code>cab-designer-optimisation-simulation-coupling</code> and, for aerodynamic
+coefficients from an external solver, <code>cab-designer-external-interface</code>.
+Start with the routing table in the <a href="index.html">guide index</a>.</p>
+<blockquote>
+<p>Source honesty note: the presentation's drone result (slide 10, Cabiota)
+and the manual's Xfoil profile-shaping example (User Manual EN §5.3,
+pp. 18–19; V3 §5.3) are documented separately. The combined drone workflow
+below is a composition of those documented patterns, not a claim that the
+manual couples Xfoil specifically to that drone.</p>
+</blockquote>
+<h2>Step 1: Deterministic sizing search (optimisation skill)</h2>
+<ol>
+<li>Open <code>Designer.xlam</code> (V2) or the V3 suite package in Excel; the
+   workbook calculation must already compute the performance function
+   (e.g. range/endurance proxy) from candidate parameters. (V3 manual
+   §§1.2–1.3 for prerequisites, trusted locations and licence activation.)</li>
+<li>Define decision variables with <em>Parameters</em> → table <code>DATA</code>: wing/airframe
+   dimensions as <code>Real</code> (bounded), discrete choices (motor, cell count) as
+   <code>Integer</code>/<code>Binary</code>/<code>Alphanumeric</code> (§2.2 of the optimisation skill).</li>
+<li>Define the criterion and constraints with <em>Criteria and Constraints</em> →
+   <code>RESULT</code>/<code>Objective</code>: maximise range (or minimise mass), with inequality
+   constraints such as mass ≤ limit, stall/structural bounds, cost caps.
+   Choose penalty vs interior-point handling deliberately and record it.</li>
+<li>Run <em>Optimisation</em>: set genetic-algorithm loops and simplex steps
+   (real variables only), <code>Reset</code> for a cold start or warm-start from
+   previous <code>Init/End</code>. The hybrid GA + Nelder–Mead scheme exists precisely
+   to avoid local optima in multi-modal design spaces (§2.1).</li>
+<li>Inspect with Assessment (one configuration) and 2D/3D Curve around the
+   optimum before believing it, <code>cab-designer-assessment-and-curves</code>.</li>
+</ol>
+<p>Exit condition: a retained <code>Init/End</code> configuration with its <code>Objective</code>
+value and constraint margins stated.</p>
+<h2>Step 2: Aerodynamic coefficients from Xfoil (external-interface skill)</h2>
+<p>Use this when coefficients (lift/drag) come from a solver, not cell formulae
+, the manual's worked pattern (§5.3, pp. 18–19):</p>
+<ol>
+<li>Save <code>xfoil.exe</code>, <code>pplot.exe</code>, <code>pxplot.exe</code> in <code>C:\xfoil</code> (manual's
+   example location; adapt paths as text, preserve them verbatim in the
+   interface columns).</li>
+<li>Create the interface (<code>External_Application = 1</code>) and lay out sequential
+   action columns: <code>Calculation</code> (<code>All</code>) → <code>Write</code> profile/commands/batch
+   files → <code>Launch</code>/<code>LaunchWait</code> the batch → <code>Wait</code> only if the example
+   requires it → <code>Read</code> results → <code>Calculation</code>. The manual's example
+   minimises drag coefficient CD at lift CL = 0.5 for a profile derived
+   from the symmetric Naca 0010 by varying relative thickness and curvature,
+   at Reynolds number 80,000, incidences 0–10° in 0.5° steps.</li>
+<li>Wire the read-back coefficient into the <code>RESULT</code> criterion, then run the
+   Step-1 optimisation unchanged, each evaluation now executes the columns.</li>
+</ol>
+<p>Exit condition: the optimisation's <code>Objective</code> demonstrably reacts to the
+external solver's output (change one geometry parameter, confirm the
+coefficient and criterion move).</p>
+<h2>Step 3: Uncertainty: is the design robust? (simulation + coupling skills)</h2>
+<ol>
+<li>Replace fixed operating inputs (wind, gusts, payload, temperature, unit
+   costs if relevant) with <code>RANDOM</code> variables under named laws (20 laws in
+   V2 §3.2; the V3 manual lists 17, confirm in Help, see the extraction
+   summary). Declare outputs in <code>SIMULATION_RESULTS</code>: mean range, quantile
+   (e.g. Q90) of range, probability of falling below a mission threshold.</li>
+<li>Characterise the Step-1 optimum with a simulation run (graphs/details as
+   needed). This does not re-search, it tells you the dispersion around the
+   chosen point.</li>
+<li>If the optimum is fragile, re-optimise the <em>statistic</em>: coupling detects
+   <code>Monte_Carlo_Simulation = true</code> and asks for simulations per evaluation.
+   Optimise a mean with the rough-then-fine setting (minimum simulations +
+   rejection-risk level; V3: risk levels 1–3), or a quantile Qα directly.
+   Budget honestly: the presentation's typical uncoupled cost is
+   5,000 evaluations × 5,000 simulations = 25 million (slide 17).</li>
+</ol>
+<p>Exit condition: a configuration <em>plus</em> its distributional guarantee, e.g.
+"mean range X, Q90 below Y with probability α", both numbers quoted with
+the simulations-per-evaluation setting that produced them.</p>
+<h2>Pitfalls and abstention</h2>
+<ul>
+<li>Do not quote the presentation's "+30 % / &gt;500 km" as a promise for your
+  drone: it is that study's reported outcome (slide 10), with no model
+  definition in the sources. TODO / Unverified in source: the Cabiota
+  model's variables, constraints and solver settings.</li>
+<li>Do not invent Xfoil command files: copy the manual's example interface
+  columns and Examples-workbook conventions (<code>C:\xfoil\...</code> paths verbatim).</li>
+<li>No headless/CLI optimisation run is documented in any version; runs are
+  operator-driven in Excel (see the index's grounding note).</li>
+</ul>
+<h2>Concept references</h2>
+<p>Background reading (Wikipedia): <a href="https://en.wikipedia.org/wiki/Genetic_algorithm">Genetic algorithm</a>, <a href="https://en.wikipedia.org/wiki/Nelder%E2%80%93Mead_method">Nelder–Mead method</a>, <a href="https://en.wikipedia.org/wiki/Monte_Carlo_method">Monte Carlo method</a>.</p>
+<p>CAB tools pages: <a href="https://www.cabinnovation.com/ingenierie/outils">Engineering tools</a>, <a href="https://cabinnovation.com/logiciels/telechargement_logiciels.html">Software downloads</a>, <a href="https://cabinnovation.com/node/391">CAB Designer product page</a>, <a href="https://www.cabinnovation.com/shop/">CAB Innovation shop</a>.</p></main>
+</body>
+</html>

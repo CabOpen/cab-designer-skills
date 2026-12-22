@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Optimising maintenance and spare stocks: keep the service, cut the cost</title>
+  <meta name="description" content="Optimising maintenance and spare stocks: keep the service, cut the cost — CAB Designer Skills.">
+  <style>
+    body{font:1.1rem/1.6 system-ui,sans-serif;max-width:76ch;margin:2rem auto;padding:0 1rem}
+    a{color:#075985}pre{overflow:auto;background:#f3f4f6;padding:1rem}code{overflow-wrap:anywhere}
+    nav{border-bottom:1px solid #ccc;padding-bottom:1rem}li{margin:.4rem 0}
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "Optimising maintenance and spare stocks: keep the service, cut the cost", "description": "Optimising maintenance and spare stocks: keep the service, cut the cost \u2014 CAB Designer Skills.", "url": "https://cabopen.github.io/cab-designer-skills/guides/optimising-maintenance-and-spares.html"}</script>
+</head>
+<body>
+  <nav><a href="../index.html">Overview</a></nav>
+  <main><!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+<h1>Optimising maintenance and spare stocks: keep the service, cut the cost</h1>
+<h2>Problem and when to use it</h2>
+<p>A repairable system must stay in service for years. The design questions
+are economic: how often to maintain preventively, how many spare parts to
+stock (shared across a fleet?), how many repair teams, and when to replace
+non-repairable items outright. This cluster of runbooks and examples treats
+exactly those questions; the tools are New Supercab (Markov maintenance
+policies), Petricab (repairer pools, spares logistics loops) and Cab
+Designer optimisation (periods and stock levels as decision variables).
+Start from the <a href="index.html">guide index</a>; choose the evaluation formalism
+with <a href="assessing-system-reliability.html">Assessing system reliability</a>.</p>
+<h2>Step 1: Model the maintenance policy (Supercab)</h2>
+<ol>
+<li>States = equipment condition/outcome of maintenance actions. Runbook N°22
+   frames the modelling choice: after corrective maintenance an item may be
+   "as good as new", restored to an intermediate state, etc.; Runbook N°25
+   extends it to preventive + corrective maintenance of wearing equipment.</li>
+<li>In New Supercab, encode failure/repair/visit rates in <code>MAT</code> (direct
+   mode) or as redundancy-with-repair structures (<code>=Redondance(...)</code>,
+   <code>=RedondanceComplete(m, N, S, LOn, [LOff], [Mu], [Trec], [TAT], [T], [Repairer])</code>
+   where <code>S</code> is spares stock and <code>TAT</code> the replenishment delay, the
+   documented UDF for exactly this stock-and-repair loop).</li>
+<li>Read availability at <code>T</code>, asymptotic availability, MTTF/MTBF/MUT/MDT;
+   Runbook N°69 shows the conservative analytic-formula shortcut for a rough
+   operational-availability figure before any of this machinery.</li>
+</ol>
+<h2>Step 2: Optimise periods and stocks (optimisation / coupling)</h2>
+<ol>
+<li>Make the policy parameters decision variables in <code>DATA</code>: preventive
+   maintenance period (Real/Integer), spare stock levels (Integer),
+   repairer count (Integer, cf. the production-system pattern with
+   supplier choices and repairer numbers), replacement age for
+   non-repairables.</li>
+<li>Criterion in <code>RESULT</code>: minimise maintenance + stockout + spareholding
+   cost, constrained by operational availability ≥ target (inequality
+   between cells). Run the hybrid optimiser (penalty or barrier per the
+   optimisation skill). Runbook N°7 (preventive maintenance optimisation),
+   Runbook N°9 (electrical-system maintenance, optimisation from the Journal
+   list) and Runbook N°55 (operational availability &amp; maintenance optimisation)
+   are this pattern.</li>
+<li>Runbook N°72 (Maintien en Condition Opérationnelle, MCO) frames the output as
+   a <em>plan</em>: optimisation to schedule maintenance actions while improving
+   product availability, carry the optimised periods into a dated action
+   plan, with owners, not just numbers.</li>
+</ol>
+<h2>Step 3: Fleet spares and shared stocks (Petricab / Runbook 13 / Runbook 5)</h2>
+<ol>
+<li>Independent per-unit stocks waste money when failures are rare: Runbook N°13
+   (spare-stock optimisation over a fleet of constant-failure-rate
+   components) and Runbook N°5 (repairable system with possibly shared spares)
+   compare provisioning strategies.</li>
+<li>In Petricab, model the logistics loop explicitly: failed units →
+   repair (shared repairer pool place) → returned-to-stock place, with
+   <code>T_Retour_TAT</code>-style exponential replenishment and the standby-with-stock
+   generator pattern (Annexe B.2: <code>Nom_Stock</code>, <code>Nom_EnTAT</code>, deterministic
+   exchange). Global variables count failures, repairs and costs.</li>
+<li>Read <code>Resultats_MC</code>: mean availability <code>E[A]</code> (whole horizon, not point
+   availability), expected costs, mean markings (queue lengths at the
+   repair resource = your bottleneck).</li>
+</ol>
+<h2>Step 4: Replace or overhaul? (non-repairables)</h2>
+<p>Runbook N°37 treats non-repairable items: mortality laws fitted from field data
+(Cabmodel skill), then the optimal replacement instant balancing failure
+risk against replacement cost. Feed the fitted law's parameters into the
+Step-2 optimisation as the replacement-age variable's basis.</p>
+<p>Exit condition: a maintenance plan stating periods, stock levels, repairer
+numbers and replacement ages, each with its availability/cost basis and
+the formalism (Markov rates vs Petro mean availability) that produced it.</p>
+<h2>Pitfalls and abstention</h2>
+<ul>
+<li>"As good as new" after repair is a modelling <em>choice</em> (Runbook 22), not a
+  default: state the post-maintenance state assumption in every study.</li>
+<li>Optimising periods on mean cost alone can accept availability dips the
+  service cannot tolerate: keep availability as an explicit constraint.</li>
+<li>Exact Runbook objective functions/parameters for Runbook 7/9/13/22/25 internals are
+  in the PDFs and their embedded Excel files (shop version), link them
+  below; do not reconstruct values from titles.</li>
+</ul>
+<h2>Runbooks and examples for reference</h2>
+<ul>
+<li>Runbook N°5, Système réparable avec rechanges éventuellement partagées:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%205.pdf</li>
+<li>Runbook N°7, Optimisation de la maintenance préventive:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%207_0.pdf</li>
+<li>Runbook N°9, Optimisation de la maintenance d'un système électrique:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%209_0.pdf</li>
+<li>Runbook N°13, Optimisation d'un stock de rechange:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2013.pdf</li>
+<li>Runbook N°22, Modélisation et optimisation de la maintenance d'un matériel réparable:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2022.pdf</li>
+<li>Runbook N°25, Maintenance préventive et corrective d'un matériel soumis à usure:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2025.pdf</li>
+<li>Runbook N°37, Remplacement de matériels non réparables:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2037.pdf</li>
+<li>Runbook N°55, Disponibilité opérationnelle et optimisation de la maintenance:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2055.pdf</li>
+<li>Runbook N°69, Disponibilité opérationnelle par formules analytiques:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2069_0.pdf</li>
+<li>Runbook N°72, Maintien en Condition Opérationnelle (MCO):
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2072.pdf</li>
+</ul>
+<h2>Concept references</h2>
+<p>Background reading (Wikipedia): <a href="https://en.wikipedia.org/wiki/Predictive_maintenance">Predictive maintenance</a>, <a href="https://en.wikipedia.org/wiki/Reliability_engineering">Reliability engineering</a>, <a href="https://en.wikipedia.org/wiki/Markov_chain">Markov chain</a>.</p>
+<p>CAB tools pages: <a href="https://www.cabinnovation.com/ingenierie/outils">Engineering tools</a>, <a href="https://cabinnovation.com/logiciels/telechargement_logiciels.html">Software downloads</a>, <a href="https://cabinnovation.com/node/391">CAB Designer product page</a>, <a href="https://www.cabinnovation.com/shop/">CAB Innovation shop</a>.</p></main>
+</body>
+</html>

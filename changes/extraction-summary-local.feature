@@ -1,0 +1,1 @@
+Keep the extraction summary maintainer-local (gitignored, never committed or linked); publish user-facing limitations and source conflicts in KNOWN_ISSUES.md instead.\n

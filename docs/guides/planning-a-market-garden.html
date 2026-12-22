@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Planning a market garden for next year: cropping plan under weather and price uncertainty</title>
+  <meta name="description" content="Planning a market garden for next year: cropping plan under weather and price uncertainty — CAB Designer Skills.">
+  <style>
+    body{font:1.1rem/1.6 system-ui,sans-serif;max-width:76ch;margin:2rem auto;padding:0 1rem}
+    a{color:#075985}pre{overflow:auto;background:#f3f4f6;padding:1rem}code{overflow-wrap:anywhere}
+    nav{border-bottom:1px solid #ccc;padding-bottom:1rem}li{margin:.4rem 0}
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "Planning a market garden for next year: cropping plan under weather and price uncertainty", "description": "Planning a market garden for next year: cropping plan under weather and price uncertainty \u2014 CAB Designer Skills.", "url": "https://cabopen.github.io/cab-designer-skills/guides/planning-a-market-garden.html"}</script>
+</head>
+<body>
+  <nav><a href="../index.html">Overview</a></nav>
+  <main><!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+<h1>Planning a market garden for next year: cropping plan under weather and price uncertainty</h1>
+<h2>Problem and when to use it</h2>
+<p>You run a market garden (small-scale vegetable production for direct sale)
+and must commit next year's plan before you know the weather, yields or
+prices: how much of each crop, on which beds, with what labour, water and
+cash constraints, maximising expected income without courting a loss year.
+This is a documented CAB case, not just an analogy: the MDO technical note
+(NT-CAB-EXT-2026-006, §6) couples <a href="https://cabinnovation.com/node/391">Cab Designer</a> to the Hector/Ouvretaferme
+farm-management platform for exactly this problem, 1 ha (8,500 m² open
+field, 1,500 m² under cover), 8 crops, 2,400 h labour ceiling, solanaceae
+rotation ≤ 30 %, solved as deterministic optimisation, then Monte Carlo
+simulation (10,000 draws), then robust coupled optimisation of expected
+margin. The mapping below (from the manual's §4 stock example) is how that
+case is structured; results quoted in the pitfalls note are its reported
+figures.</p>
+<p>Manual pattern (§4, pp. 15–16): optimise a stock of <strong>three product types</strong>
+whose <strong>procurement cost and selling price are random variables</strong> under
+different laws; criterion = <strong>expected profit</strong>; stock quantities carry
+<strong>two constraints</strong>; coupling asks for simulations per evaluation, with an
+optimised rough-then-fine mode on a mean criterion.</p>
+<table>
+<thead>
+<tr>
+<th>Manual example</th>
+<th>Your market garden</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3 stocked product types</td>
+<td>your crop list (e.g. tomatoes, salad, roots, your choice)</td>
+</tr>
+<tr>
+<td>random procurement cost</td>
+<td>random input/labour cost per crop (seed, fertiliser, casual labour)</td>
+</tr>
+<tr>
+<td>random selling price</td>
+<td>random price per crop (market/direct-sale prices)</td>
+</tr>
+<tr>
+<td>stock quantities</td>
+<td>area per crop (beds or m²), or planting counts</td>
+</tr>
+<tr>
+<td>2 constraints on quantities</td>
+<td>land area total; irrigation water quota (or labour-hours cap)</td>
+</tr>
+<tr>
+<td>expected profit criterion</td>
+<td>expected gross margin over the season</td>
+</tr>
+<tr>
+<td>simulations per evaluation</td>
+<td>weather/yield/price scenarios per candidate plan</td>
+</tr>
+</tbody>
+</table>
+<p>Tools: <code>cab-designer-simulation</code>, <code>cab-designer-optimisation</code> and
+<code>cab-designer-optimisation-simulation-coupling</code>. Start from the
+<a href="index.html">guide index</a>.</p>
+<h2>Step 1: Build the season calculation (your agronomy, in cells)</h2>
+<ol>
+<li>For each crop: expected yield per bed, input costs, labour hours, water
+   need, as workbook cells/formulas (operator data; the suite supplies no
+   agronomic model). Profit of a plan = Σ area × (yield × price − costs),
+   with waste/spoilage terms if you model them.</li>
+<li>Sanity-check one hand-made plan: enter areas, read profit, margins and
+   constraint use. An optimiser cannot rescue a wrong season model.</li>
+</ol>
+<h2>Step 2: Declare the uncertainty (simulation skill)</h2>
+<ol>
+<li><code>RANDOM</code> variables: per-crop yield factor (weather-driven), selling
+   price, and input cost where it varies, each under a named law via
+   <em>Variables</em> (choose by your data; the Help button gives each law's
+   parameter convention: e.g. <code>Triangular</code> min/probable/max for yields and
+   prices from your records, <code>Normal</code>/<code>Lognormal</code> where justified).</li>
+<li><code>SIMULATION_RESULTS</code>: profit <strong>Average</strong>, <code>Standard deviation</code>,
+   a <strong>Quantile</strong> (e.g. a poor-year profit), and <code>&lt;</code> threshold probability
+   at break-even (loss probability). Keep graphs for the profit
+   distribution.</li>
+<li>Run a first simulation on the hand-made plan: you now see its loss
+   probability and poor-year income, the baseline to beat.</li>
+</ol>
+<h2>Step 3: Optimise the cropping plan (coupling skill)</h2>
+<ol>
+<li>Parameters in <code>DATA</code>: area per crop as <code>Integer</code> (beds) or <code>Real</code> (m²)
+   within per-crop bounds (rotation, market absorption, perishability);
+   optionally binary/alphanumeric for technique choices (greenhouse tunnel
+   or open field, catalogue varieties). Documented parameter types also
+   include permutation/arrangement, usable <em>by analogy</em> for bed-sequence
+   rotations your calculation encodes; mark that as your modelling choice.</li>
+<li><code>RESULT</code>: criterion = expected (mean) profit, <code>Max</code>; constraints =
+   total area ≤ available land, water (or labour/cash) ≤ quota, the
+   manual example's two-constraint shape, extended to as many inequalities
+   as your farm needs.</li>
+<li>Launch optimisation on the simulated file; accept coupling when asked.
+   Set simulations per evaluation from your compute budget; on the mean
+   criterion enable the optimised mode (minimum simulations + rejection-risk
+   level; V3 manual §4.2: risk levels 1–3) so candidates screen roughly
+   (~50 simulations) before fine assessment (up to 10,000), manual-reported
+   saving ×15–60 depending on problem and risk (EN §4, p. 16).</li>
+<li>If income security matters more than the mean, optimise a profit
+   <strong>quantile</strong> criterion instead (coupling supports simulation-result
+   criteria such as Qα, EN §4) and accept the higher compute cost.</li>
+</ol>
+<h2>Step 4: Verify the winning plan at fine resolution</h2>
+<ol>
+<li>Freeze the retained areas (<code>Init/End</code>) and re-run a standalone simulation
+   with many draws: report mean profit, standard deviation, chosen quantile,
+   and loss probability below break-even.</li>
+<li>Check constraints exactly (area, water/labour) and per-crop exposure:
+   a plan whose mean depends on one crop's price spike is fragile, compare
+   with the Step-2 baseline.</li>
+<li>Cheap sensitivity: <em>Assessment</em> for one-off "what if I drop crop X"
+   evaluations, and 2D <em>Curve</em> of profit vs one crop's area around the
+   optimum (1–2 real/integer parameters only).</li>
+</ol>
+<p>Exit condition: areas per crop with expected profit, poor-year quantile,
+loss probability, and resource use, each quoted with its simulation count.</p>
+<h2>Pitfalls and abstention</h2>
+<ul>
+<li>The suite knows nothing about your soil, varieties or markets: yields,
+  prices and laws are operator-supplied and must be defended from your
+  records. Cab Designer contributes distributions, search under constraints,
+  and the coupled evaluation, no more.</li>
+<li>Optimising the <em>mean</em> maximises the average year, not safety: if a loss
+  year ends the business, use the quantile criterion or add a
+  loss-probability constraint (documented output types support both).</li>
+<li>Rough-screening can discard the true best plan (that is the documented
+  rejection-risk trade-off): always fine-assess the winner (Step 4) and
+  raise the risk setting if the plan's economics hinge on week-level
+  differences.</li>
+</ul>
+<h2>Concept references</h2>
+<p>Background reading (Wikipedia): <a href="https://en.wikipedia.org/wiki/Market_garden">Market garden</a>, <a href="https://en.wikipedia.org/wiki/Agrivoltaics">Agrivoltaics</a>, <a href="https://en.wikipedia.org/wiki/Monte_Carlo_method">Monte Carlo method</a>, <a href="https://en.wikipedia.org/wiki/Robust_optimization"><code>Robust optimization</code></a>.</p>
+<p>CAB tools pages: <a href="https://www.cabinnovation.com/ingenierie/outils">Engineering tools</a>, <a href="https://cabinnovation.com/logiciels/telechargement_logiciels.html">Software downloads</a>, <a href="https://www.cabinnovation.com/shop/">CAB Innovation shop</a>.</p></main>
+</body>
+</html>

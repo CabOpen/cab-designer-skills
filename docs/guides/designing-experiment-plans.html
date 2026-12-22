@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Designing experiment plans (DOE): choose the tests before running them</title>
+  <meta name="description" content="Designing experiment plans (DOE): choose the tests before running them — CAB Designer Skills.">
+  <style>
+    body{font:1.1rem/1.6 system-ui,sans-serif;max-width:76ch;margin:2rem auto;padding:0 1rem}
+    a{color:#075985}pre{overflow:auto;background:#f3f4f6;padding:1rem}code{overflow-wrap:anywhere}
+    nav{border-bottom:1px solid #ccc;padding-bottom:1rem}li{margin:.4rem 0}
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "Designing experiment plans (DOE): choose the tests before running them", "description": "Designing experiment plans (DOE): choose the tests before running them \u2014 CAB Designer Skills.", "url": "https://cabopen.github.io/cab-designer-skills/guides/designing-experiment-plans.html"}</script>
+</head>
+<body>
+  <nav><a href="../index.html">Overview</a></nav>
+  <main><!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+<h1>Designing experiment plans (DOE): choose the tests before running them</h1>
+<h2>Problem and when to use it</h2>
+<p>Experiments are expensive; a badly placed test matrix wastes the budget on
+uninformative runs. <a href="https://cabinnovation.com/node/391">Cab Designer</a>'s contribution, the subject of Runbook 61, is
+using global optimisation to <em>plan</em> the experiments (which factor
+combinations, how many runs) and then to exploit the results. The
+executable skill is <code>cab-designer-design-of-experiments</code>; this guide walks
+the documented cases. Concept background:
+<a href="https://en.wikipedia.org/wiki/Design_of_experiments">Design of experiments</a>,
+<a href="https://en.wikipedia.org/wiki/Sensitivity_analysis">Sensitivity analysis</a>
+(Wikipedia).</p>
+<h2>The pattern (Runbook 61/62)</h2>
+<ol>
+<li><strong>Model and budget first.</strong> Choose the response model form and count
+   its parameters against the affordable runs. Runbook 62's discipline: with
+   ~10 experiments affordable, the model has ~10 parameters, a
+   4-factor degree-2 linear model with cross terms and no intercept
+   (4 + C(4,2) = 10) for its mixture.</li>
+<li><strong>Draw the domain.</strong> Runbook 62 step 1 represents constraints graphically:
+   factor bounds, forbidden mixture tenors (safety), relational
+   constraints (constant ratios/sums from chemistry), Σ proportions = 100 %.
+   Pure products sit at the triangle vertices.</li>
+<li><strong>Optimise the plan (D-optimality).</strong> The design matrix is the decision
+   vector; maximise the determinant of the Fisher information matrix
+   (= inverse covariance matrix), minimising estimator variance (Runbook 62
+   step 2). Domain constraints enter as <code>RESULT</code> inequalities; the
+   criterion is computed in the workbook from the design matrix.</li>
+<li><strong>Run, fit, then optimise conditions.</strong> Runbook 62 step 3 finds optimal
+   conditions from the experiment results via the fitted model. That
+   second optimisation, the product/formulation itself, is ordinary
+   Cab Designer optimisation (<code>cab-designer-optimisation</code>).</li>
+</ol>
+<h2>Worked patterns</h2>
+<ul>
+<li><strong>Mixture formulation (Runbook 62, fuel):</strong> 3 constituents + temperature
+  (20–50 °C); safety tenors and ratio/sum constraints shape a triangular
+  domain; ~10 D-optimal runs support the 10-parameter model.</li>
+<li><strong>Formulation compromise (Runbook 65, explosive):</strong> 12 experiments over
+  4 coded factors in [−1, 1] (HMX/NTO, wax, aluminium, TNMA-for-TNT
+  substitution); two responses, detonation velocity D and sensitivity
+  criterion CS, each fitted by degree-2 polynomials, then the
+  efficacy/safety compromise is optimised. Multi-response DOE ends in a
+  trade-off decision, not a single optimum.</li>
+<li><strong>Sensitivity testing (Runbook 60, one-shot pyrotechnics):</strong> items are
+  destroyed by functioning, so the plan <em>is</em> the stimulus sequence:
+  Neyer's D-optimal method, improved with global optimisation, estimates
+  the threshold law's parameters from the fewest informative stimuli.
+  (A Bayesian-treatment Runbook 60 v2 exists.)</li>
+<li><strong>Accelerated-test planning (Runbook 64):</strong> D-optimal planning (Caboum method)
+  for temperature + fatigue tests; Weibull-2P reliability coupled to
+  Arrhenius and Basquin laws; maximise the planned-observables likelihood
+  to gain precision or cut test count. See also
+  <a href="stress-testing-a-system.html">Stress-testing a system</a>.</li>
+</ul>
+<h2>Pitfalls and abstention</h2>
+<ul>
+<li>Parameters ≥ runs, or a near-singular design matrix, and the D-criterion
+  collapses, shrink the model (Runbook 62's counting discipline) before
+  optimising anything.</li>
+<li>Safety/domain constraints are not decorations: dropping Runbook 62's forbidden
+  tenors produces an unexecutable (or unsafe) plan with a prettier
+  determinant.</li>
+<li>No DOE wizard/factorial catalogue is documented in the manuals: the
+  design criterion is computed in your workbook (operator's model matrix);
+  TODO / Unverified in source for any built-in generator.</li>
+<li>Never extrapolate fitted response surfaces outside the designed domain
+  without flagging it (Runbook 65's compromise is searched <em>inside</em> the cube).</li>
+</ul>
+<h2>Runbooks and examples for reference</h2>
+<ul>
+<li>Runbook N°60, Sensibilité et fiabilité des systèmes pyrotechniques:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2060_0.pdf
+  (Bayesian v2: https://cabinnovation.com/sites/default/files/fichiers/TP%2060%20V2.pdf)</li>
+<li>Runbook N°61, Les plans d'expériences:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2061.pdf</li>
+<li>Runbook N°62, Plan d'expériences relatif à un mélange:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2062.pdf</li>
+<li>Runbook N°64, Planification optimale d'essais accélérés (usure):
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2064.pdf</li>
+<li>Runbook N°65, Formulation d'un explosif par plan d'expérience:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2065_0.pdf</li>
+</ul>
+<h2>Concept references</h2>
+<p>Background reading (Wikipedia): <a href="https://en.wikipedia.org/wiki/Design_of_experiments">Design of experiments</a>, <a href="https://en.wikipedia.org/wiki/Sensitivity_analysis">Sensitivity analysis</a>.</p>
+<p>CAB tools pages: <a href="https://www.cabinnovation.com/ingenierie/outils">Engineering tools</a>, <a href="https://cabinnovation.com/logiciels/telechargement_logiciels.html">Software downloads</a>, <a href="https://www.cabinnovation.com/shop/">CAB Innovation shop</a>.</p></main>
+</body>
+</html>

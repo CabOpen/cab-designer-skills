@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simulating a constellation: deployment, replenishment and availability</title>
+  <meta name="description" content="Simulating a constellation: deployment, replenishment and availability — CAB Designer Skills.">
+  <style>
+    body{font:1.1rem/1.6 system-ui,sans-serif;max-width:76ch;margin:2rem auto;padding:0 1rem}
+    a{color:#075985}pre{overflow:auto;background:#f3f4f6;padding:1rem}code{overflow-wrap:anywhere}
+    nav{border-bottom:1px solid #ccc;padding-bottom:1rem}li{margin:.4rem 0}
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "Simulating a constellation: deployment, replenishment and availability", "description": "Simulating a constellation: deployment, replenishment and availability \u2014 CAB Designer Skills.", "url": "https://cabopen.github.io/cab-designer-skills/guides/simulating-a-constellation.html"}</script>
+</head>
+<body>
+  <nav><a href="../index.html">Overview</a></nav>
+  <main><!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+<h1>Simulating a constellation: deployment, replenishment and availability</h1>
+<h2>Problem and when to use it</h2>
+<p>You must size a satellite constellation, satellites per launcher, launch
+delays, spares and replenishment, subject to a service-availability target
+over a long mission, across several orbital planes. The sources document two
+routes to the same decision. Choose by where the orbital/Mission simulation
+already lives:</p>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>When</th>
+<th>Tool skill</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A. External Monte Carlo (GRIF/MOCA-RP style)</td>
+<td>The stochastic mission simulation already exists in an external Windows program</td>
+<td><code>cab-designer-external-interface</code>, then <code>cab-designer-optimisation</code></td>
+</tr>
+<tr>
+<td>B. Native token simulation (Petricab)</td>
+<td>No external simulator; you model wear, failures, spares stock and launches as a stochastic Petri net</td>
+<td><code>cab-designer-petricab</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Route A: Drive GRIF/MOCA-RP from Cab Designer</h2>
+<p>This is the manual's worked example (User Manual EN §5.3, p. 19): deployment
+and renewal of a constellation on <strong>6 orbital planes</strong>, minimising satellite
+consumption while guaranteeing service availability <strong>&gt; 85 %</strong>, with at
+least <strong>21 operational satellites per plane</strong>, mission duration <strong>131,400 h</strong>.</p>
+<ol>
+<li>Declare the workbook controllable: <em>Tools → External interfaces</em> creates
+   <code>External_Interface = True</code> so optimisation/simulation can drive it to
+   evaluate solutions (§5.3).</li>
+<li>Expose the evaluation result in a parameter named <strong><code>Result_value</code></strong>
+   (required when the external application performs the Monte Carlo itself,
+   e.g. GRIF/Moca RP, §5.3). Also expose what the optimiser needs as
+   constraints, in the example, <code>Result_standard_deviation</code> and an
+   availability percentage cell appear in <code>RESULT</code> alongside the criterion.</li>
+<li>Build the interface columns (<code>Write</code>/<code>Launch</code>/<code>LaunchWait</code>/<code>Wait</code>/<code>Read</code>/
+   <code>Calculation</code>, numbered order) that refresh the workbook, run the external
+   simulation, and read results into <code>Result_value</code>.</li>
+<li>Optimise with <code>DATA</code> exactly as the example shapes it: integer satellites
+   per Ariane-class launcher, integer per Vega-class launcher, real Vega
+   launch delay; criterion <code>Min</code> on <code>Result_value</code> (negated consumption);
+   availability constraint (≥ 85 %); penalty/boundary handling per the
+   optimisation skill. The example's extracted table shows ranges
+   22–32 / 1–7 / 1488–10000 and a penalty factor line, treat those numbers
+   as the example's, not as defaults.</li>
+<li>Read back: satellites launched, available time, mission duration,
+   availability (example: 0.8576…), and the retained <code>Init/End</code> values.</li>
+</ol>
+<p>Exit condition: a launcher/delay policy with the external simulator's own
+availability estimate at that policy, and the number of external Monte Carlo
+runs per assessment stated (the example header shows one; copy your run's).</p>
+<h2>Route B: Native multi-plane Petri net (Petricab)</h2>
+<p>Use when the constellation logic, wear-out, spares on orbit, grouped launches
+at a reorder threshold, is modelled directly as tokens (Petricab Manual
+§3 step 1 Example; Annexe B.4):</p>
+<ol>
+<li>Start from the <code>Example</code> constellation (3 places, non-Markovian CUMULD
+   wear, launch logistics) or model one plane: places <code>Sat_Actifs_Pk</code>
+   (operational), <code>Sat_KO_Pk</code> (failed), <code>Stock_Orbite_Pk</code> (spares) per
+   plane <code>k</code>; transitions <code>T_Panne_Sat_Pk</code> (CUMULD 10-step empirical wear),
+   <code>T_Tir_Lanceur_Pk</code> (triangular launch-planning delay), <code>T_Mise_A_Poste_Pk</code>
+   (deterministic transfer).</li>
+<li>Scale to all planes with the violet <code>Dupliquer K Plans</code> button (indexed
+   places/transitions <code>_P1, _P2, …</code>, guards regenerated, §3 step 4).</li>
+<li>Encode the launch policy twice, as documented: an inhibitor arc on the
+   launch transition plus the predicate guard <code>M(Stock_Orbite_Pk) &lt; Seuil</code>
+   (priority 2), so grouped launches fire only below the reorder threshold.</li>
+<li>Track counters as global variables (<code>Nb_Pannes_Total</code>, <code>Nb_Tirs_Total</code>,
+   <code>Cout_Total</code>) via transition actions on <code>Lois_Transitions</code>.</li>
+<li>Run Monte Carlo and read <code>Resultats_MC</code>: mean availability <code>E[A]</code> over
+   the horizon with confidence interval, expected costs, mean markings and
+   firings, convergence graph. Global criterion (Annexe B.4): <strong>every</strong>
+   plane must simultaneously satisfy its quota, check per-plane markings
+   in <code>Trace_Simulation</code>/mean markings, not only the global <code>E[A]</code>.
+   Alternatively use <code>Generateur_Metier</code> templates and <code>Générer &amp; Simuler</code>.</li>
+</ol>
+<p>Exit condition: per-plane quota satisfaction and global <code>E[A]</code> with its
+confidence interval and replication count, over the stated horizon.</p>
+<h2>Pitfalls and abstention</h2>
+<ul>
+<li>Route A: external runs are the cost driver. No run-time or sampling
+  guidance for the external Monte Carlo is documented,
+  TODO / Unverified in source; do not fabricate simulation counts.</li>
+<li>Route B: <code>E[A]</code> is mean availability over the whole horizon, <strong>not</strong>
+  availability at instant <code>t</code> (Petricab §5.1). Non-exponential delay
+  modulated by token count is a documented approximation (§1.1).</li>
+<li>Either route: an availability <em>percentage</em> from one evaluation is an
+  estimate. State the estimator (external Monte Carlo, Petri <code>E[A]</code>) and
+  its basis every time you quote a number like the example's 85 %.</li>
+<li>Optimising launch policy <em>inside</em> Route B (searching thresholds) is a
+  composition: Petricab evaluates; the search loop would be <a href="https://cabinnovation.com/node/391">Cab Designer</a>
+  optimisation around it, only via the documented external-interface
+  patterns, not by scripting assumptions.</li>
+</ul>
+<h2>Concept references</h2>
+<p>Background reading (Wikipedia): <a href="https://en.wikipedia.org/wiki/Monte_Carlo_method">Monte Carlo method</a>, <a href="https://en.wikipedia.org/wiki/Petri_net">Petri net</a>, <a href="https://en.wikipedia.org/wiki/Markov_chain">Markov chain</a>.</p>
+<p>CAB tools pages: <a href="https://www.cabinnovation.com/ingenierie/outils">Engineering tools</a>, <a href="https://cabinnovation.com/logiciels/telechargement_logiciels.html">Software downloads</a>, <a href="https://www.cabinnovation.com/shop/">CAB Innovation shop</a>.</p></main>
+</body>
+</html>

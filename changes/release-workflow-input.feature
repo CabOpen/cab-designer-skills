@@ -1,0 +1,1 @@
+Honour the release_type workflow input in release.yml instead of always performing a full release.\n

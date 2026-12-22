@@ -1,0 +1,2849 @@
+# CAB Designer Skills
+
+> Published task guides for CAB Designer Skills.
+
+
+## CAB Designer Suite: use cases and how-tos
+
+<!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+These task guides explain, for a concrete design case, **which [CAB Designer](https://cabinnovation.com/node/391)
+tool to use and what to do**, step by step. They sit above the skills: a
+guide picks and sequences the tools; the linked `scope: tool` skill in
+`.agents/skills/` is the executable reference for each tool's menus, tables and
+defined names, and grounding rules live in `AGENTS.md`.
+
+Every behaviour below is grounded in the manuals and downloads page listed
+in `the CAB Innovation product and downloads pages`. Where a case is composed from separately documented
+patterns, the guide says so; where the sources give only a slide-level claim,
+the guide says that too instead of inventing detail.
+
+### Choose a guide by your design case
+
+| Your case | Start here | Tools used |
+| --- | --- | --- |
+| Design an aircraft/drone: shape a profile, search dimensions for range or performance | [Designing a drone](https://cabopen.github.io/cab-designer-skills/guides/designing-a-drone.html) | Optimisation, Monte Carlo simulation, coupling, external interface (Xfoil pattern) |
+| Simulate a satellite constellation: deployment, replenishment, availability over a mission | [Simulating a constellation](https://cabopen.github.io/cab-designer-skills/guides/simulating-a-constellation.html) | External interface to GRIF/MOCA-RP (`Result_value`), or Petricab multi-plane generator |
+| Plan a project/test campaign: choose test sequences, or plan stocks and execution under uncertainty | [Planning a project and its tests](https://cabopen.github.io/cab-designer-skills/guides/planning-a-project.html) | Simulation, optimisation–simulation coupling, Petricab production-line pattern |
+| Assess a system's reliability/safety: failure combinations, repairable architectures, dynamic logistics | [Assessing system reliability](https://cabopen.github.io/cab-designer-skills/guides/assessing-system-reliability.html) | New Cabtree, New Supercab, Petricab, New Failcab, selection guide |
+| Plan a solar plant: concentrator shape, poor-year yield, defect impact on output | [Planning a solar plant](https://cabopen.github.io/cab-designer-skills/guides/planning-a-solar-plant.html) | Optimisation (Runbook N°18 pattern), simulation/coupling, reliability (Runbook N°66 pattern) |
+| Plan a wind farm: turbine count/layout, poor-year yield, maintenance availability | [Planning a wind farm](https://cabopen.github.io/cab-designer-skills/guides/planning-a-wind-farm.html) | Optimisation, simulation/coupling, external solver pattern, Supercab/Petricab availability |
+| Plan next year's market garden: crop areas under random yields/prices, land and water constraints | [Planning a market garden](https://cabopen.github.io/cab-designer-skills/guides/planning-a-market-garden.html) | Simulation + optimisation coupling (manual §4 stock-plan pattern applied to crops) |
+| Optimise maintenance, spares and replacement over a system's life | [Optimising maintenance and spares](https://cabopen.github.io/cab-designer-skills/guides/optimising-maintenance-and-spares.html) | New Supercab policies, Petricab logistics, optimisation (Runbook 5/7/9/13/22/25/37/55/69/72) |
+| Fit reliability laws to test/field data; design accelerated tests | [Fitting reliability and test data](https://cabopen.github.io/cab-designer-skills/guides/fitting-reliability-and-test-data.html) | Cabmodel MLE/acceleration/Fisher; FIDES Runbook 33, Weibull Runbook 20, test design Runbook 64/71/82 |
+| Optimise shapes, trajectories and experiment plans (DOE) | [Designing shapes and experiments](https://cabopen.github.io/cab-designer-skills/guides/designing-shapes-and-experiments.html) | Cab Designer optimisation (Runbook 73 drone, Runbook 81 wing, Runbook 61/62 DOE) |
+| Evaluate production capacity and networked services; compare analytic vs simulation | [Evaluating production and network systems](https://cabopen.github.io/cab-designer-skills/guides/evaluating-production-and-network-systems.html) | Petricab/Supercab/Cabtree method selection (Runbook 1/2/4/6/11/34/48) |
+| Estimate rare quantiles honestly; health monitoring and predictive maintenance | [Quantifying uncertainty and health monitoring](https://cabopen.github.io/cab-designer-skills/guides/quantifying-uncertainty-and-health-monitoring.html) | Simulation estimators (Runbook 15/17/26), Bayesian (Runbook 14/50/67), degradation monitoring (Runbook 28/31/46) |
+| Stress-test a system: accelerated ageing, worst cases, rare extremes, sensitivity tests | [Stress-testing a system](https://cabopen.github.io/cab-designer-skills/guides/stress-testing-a-system.html) | Cabmodel ALT (Runbook 21/53/64/71/82), worst-case sweeps (Runbook 10), rare events (Runbook 15/17/26), sensitivity testing (Runbook 60) |
+| Optimise across domains: chain discipline solvers (aero, propulsion, availability, cost) under one optimiser | [Optimising across domains (MDO)](https://cabopen.github.io/cab-designer-skills/guides/optimising-across-domains.html) | External interface sequential chaining (NT-CAB-EXT-2026-006: Qprop, XFOIL+AVL, GRIF, Hector) |
+| Design the experiment plan itself: mixture/D-optimal designs, sensitivity sequences | [Designing experiment plans (DOE)](https://cabopen.github.io/cab-designer-skills/guides/designing-experiment-plans.html) | DOE skill (Runbook 61/62/65/60/64: Fisher-determinant criterion, response surfaces) |
+| FMECA/FMEA worksheet: component failure modes, effects, criticality/IPR, actions | [FMECA / FMEA analysis](https://cabopen.github.io/cab-designer-skills/guides/fmeca-fmea-analysis.html) | New Failcab (CEI 812 / MIL-STD-1629A / Automobile formats, Fault database enrichment; Runbook 42/Runbook 3) |
+| Degradation and wear: trajectory processes, residual life, battery-like ageing | [Modelling degradation and wear](https://cabopen.github.io/cab-designer-skills/guides/modelling-degradation-and-wear.html) | Cabmodel degradation branch (Gamma/Wiener/IG/VG, threshold→reliability/MRE; Runbook 44/45/51/53, Bertholon Runbook 24) |
+| Fault Tree Analysis: Top Event probability, minimal cut sets, importance factors | [Fault Tree Analysis](https://cabopen.github.io/cab-designer-skills/guides/fault-tree-analysis.html) | New Cabtree (CEI 61025 gates, MOCUS cut sets, Birnbaum/Fussell-Vesely; Runbook 1/2/48 cross-checks) |
+| Markov processes: repairable-system state models, availability over time | [Markov processes](https://cabopen.github.io/cab-designer-skills/guides/markov-processes.html) | New Supercab (direct/Boolean/Architecture routes; Runbook 30 state grouping, Runbook 68 switching discipline, Runbook 40 EN 61508) |
+| Dependability study overall: identify modes, choose method, cross-check, act | [Dependability engineering](https://cabopen.github.io/cab-designer-skills/guides/dependability-engineering.html) | Umbrella router skill (FMECA → FTA/Markov/Petri/simulation/fitting; Runbook 1/2/48 cross-method discipline) |
+| Stochastic Petri nets: timed discrete-event dynamics, queues, resources, spares logistics | [Stochastic Petri nets](https://cabopen.github.io/cab-designer-skills/guides/stochastic-petri-nets.html) | Petricab (marking/incidence, guards & priorities, business generators; Runbook 4/6/32/34/84) |
+| Monte Carlo simulation: output distributions, quantiles, rare-event estimation | [Monte Carlo simulation](https://cabopen.github.io/cab-designer-skills/guides/monte-carlo-simulation.html) | Cab Designer simulation (RANDOM/SIMULATION_RESULTS; Runbook 15 variance reduction, Runbook 17 Wilks, Runbook 26 extremes, Runbook 85 coupling cost) |
+
+For the full machine-readable routing table (including when *not* to use a
+tool), see `TOOL-ROUTING.md` in the repository. For fitting reliability
+laws from test data before any of the above, see the `cab-designer-cabmodel`
+skill.
+
+### Concept references
+
+Background reading (Wikipedia): [Monte Carlo method](https://en.wikipedia.org/wiki/Monte_Carlo_method), [Genetic algorithm](https://en.wikipedia.org/wiki/Genetic_algorithm), [`Multidisciplinary design optimization`](https://en.wikipedia.org/wiki/Multidisciplinary_design_optimization).
+
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+
+
+## Assessing system reliability: which dependability tool?
+
+<!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+### Problem and when to use it
+
+You must assess a system's reliability, availability or safety, but four
+different assessed quantities hide in that sentence. This guide routes by
+the *shape of the question*, using each tool's documented worked example.
+Identification of failure laws from test data is a separate prior step
+(`cab-designer-cabmodel` skill); all tools below *consume* component laws.
+
+| Your question | Tool | Documented exemplar |
+| --- | --- | --- |
+| Probability of one feared event from Boolean failure combinations? Dominant basic events? | New Cabtree | Emergency-braking fault tree (order‑3/4 cut sets, sensor `c` critical) |
+| Availability/reliability *over time* of a repairable Markov architecture (redundancy, standby, repairers, spares)? | New Supercab | Hydraulic generation `a * (b + c)`, `R(1000 h) = 0.997985` |
+| Dynamics with queues, shared repairers, stocks, non-exponential delays, guards? Mean availability over a mission? | Petricab | Repairable 1/2 system; k/n with repairer pool; standby + TAT logistics |
+| Structured risk worksheet: hazards (APR) or failure modes per component (FMECA) with criticities and actions? | New Failcab | AOCS APR example; avionics filter-stage enriched FMECA |
+| Laws not yet known, fit them from ALT/field data first? | Cabmodel | Weibull 3P + Arrhenius on censored actuator tests |
+
+### Route 1: Static combination (New Cabtree)
+
+1. On `FaultTree_Input`, write the Top Event expression and subsystem
+   equations (`G1 = a*b*c`, vote notation `2(c,d,e)`); iterate until the
+   check cell says `OK`.
+2. Give every basic event a distribution (`Exponential`, `Weibull`,
+   `Exp_Repairable`, `Exp_Periodic`, `Constant`, …) and click `Calculer`.
+3. `COUPES` (MOCUS with cut-off) → ordered minimal cut sets on
+   `FaultTree_CutSets`; exact Top Event probability as the union of cuts.
+4. Prioritise with Birnbaum and Fussell-Vesely factors + Pareto; `DESSINER`
+   draws the IEC 61025 tree; `RAPPORT` emits the Word/PDF dossier.
+Repeated events are handled exactly (Shannon decomposition), do not
+approximate them branch-by-branch.
+
+### Route 2: Markov architecture (New Supercab)
+
+1. Direct behaviour known as rates? Enter `MAT`/`INIT`/`ETAT`/`T` and read
+   `A(T)`, asymptotic availability, MTTF/MTBF/MUT/MDT immediately.
+2. Components with active/standby behaviour? Use the Boolean generator
+   (success condition, per-element active/standby rates and OFF condition,
+   `Actualiser`), or cell UDFs (`=Markov(...)`, `=Redondance(...)`,
+   `=RedondanceComplete(...)`, `=EvaluerSystemeGlobal(...)`).
+3. Larger hierarchies? `Architecture` mode: subsystems as redundancy tables
+   (with spares `S`, turnaround `TAT`, repairer mode in `G4:H4`), logical
+   structures or direct values, composed by one success equation; `Calculer`
+   then `Rapport`. The annex's hydraulic example (main pumping = active
+   1/2 redundancy, backup = standby 1/2, distribution = `c1*(c2+c3)`,
+   global `a * (b + c)`) is the template.
+
+### Route 3: Dynamic discrete-event system (Petricab)
+
+Choose this when Routes 1–2 cannot say it: token/resource contention,
+repairer pools, spares logistics loops, production buffers, guarded or
+non-exponential transitions. Model places/transitions/arcs (flux or matrix
+mode), laws and guards on `Lois_Transitions`, duplicate standard cells with
+`Dupliquer K Plans` or start from `Generateur_Metier`; read **mean**
+availability `E[A]` (whole horizon, not at instant `t`), confidence
+intervals, costs/counters and bottlenecks on `Resultats_MC`, and verify
+behaviour on one `Trace_Simulation` life. Remember: token-count delay
+division is exact only for exponential laws (§1.1).
+
+### Route 4: Risk worksheet (New Failcab)
+
+1. APR at concept stage: format `APR Standard`, interrogate each function
+   with the 5 guide words (cell C1 tooltip), criticity 1/2/3, barrier
+   actions with states.
+2. FMECA in detailed design: pick `Standard`, `CEI 812`, `MIL-STD-1629A` or
+   `Automobile` (automatic IPR with residual IPR); enrich components from
+   `Fault database` (temperature + Pi_E environment correction, one line
+   per failure mode).
+3. Close the loop: filter `Criticité=1` / open actions with
+   `Restitution > Filtrer (ET/OU)` (`Sel_hhmmss` sheet), synthesise, and
+   issue `Rapport Word / PDF` from the filtered sheet.
+Failcab criticities/IPR are *prioritisation scores*, not probabilities,
+quantify with Routes 1–3 when a probability is required.
+
+### Pitfalls and abstention
+
+- Mixing quantities: cut-set probability (static), `A(T)` (point in time),
+  asymptotic availability, and Petricab `E[A]` (horizon mean) are four
+  different numbers; name the one you computed, every time.
+- Boolean state explosion in Supercab (2^n states) → decompose into
+  Architecture subsystems instead of enlarging one matrix.
+- Exact formulae/values lost as DOCX equation objects (cut-off defaults,
+  solver settings, annex parameters) are TODO / Unverified in source,
+  read them in the workbooks/manual PDFs; the skills list each case.
+
+### Concept references
+
+Background reading (Wikipedia): [Fault tree analysis](https://en.wikipedia.org/wiki/Fault_tree_analysis), [Markov chain](https://en.wikipedia.org/wiki/Markov_chain), [Petri net](https://en.wikipedia.org/wiki/Petri_net), [Failure mode and effects analysis](https://en.wikipedia.org/wiki/Failure_mode_and_effects_analysis), [Reliability engineering](https://en.wikipedia.org/wiki/Reliability_engineering).
+
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Designer product page](https://cabinnovation.com/node/391), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+
+
+## Dependability engineering: identify, quantify, cross-check, act
+
+<!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+### Problem and when to use it
+
+“Is this system dependable?” decomposes into four questions, will it do
+its job (**reliability**), is it there when needed (**availability**), can
+it be restored (**maintainability**), and can it hurt (**safety**), and no
+single formalism answers all four. This guide is the discipline-level
+workflow that sequences the CAB Designer methods; each method's execution
+detail lives in its own skill and guide. Background:
+[Reliability engineering](https://en.wikipedia.org/wiki/Reliability_engineering),
+[Failure mode and effects analysis](https://en.wikipedia.org/wiki/Failure_mode_and_effects_analysis),
+[Fault tree analysis](https://en.wikipedia.org/wiki/Fault_tree_analysis)
+(Wikipedia). The router skill is `cab-designer-dependability`.
+
+### The method map
+
+| Your question | Method (skill) | Headline output |
+| --- | --- | --- |
+| What can fail, how, and what happens? | FMECA/APR bottom-up (Failcab) | ranked modes, criticity/IPR, actions |
+| Probability of this feared event? Dominant causes? | Fault tree (Cabtree) | `P(Top)`, cut sets, importance factors |
+| Availability over time, repairable, constant rates? | Markov (Supercab) | `A(t)`, asymptotic A, MTTF/MTBF/MUT/MDT |
+| Queues, shared crews, spares, timed guards? | Petri nets (Petricab) | mean availability `E[A]`, costs, bottlenecks |
+| Distribution of a result under uncertain inputs? | Monte Carlo (simulation) | mean, SD, quantiles, threshold probabilities |
+| Laws/rates unknown, derive them from data? | Fitting (Cabmodel) | fitted law, acceleration, Fisher intervals |
+| Best design/maintenance settings? | Optimisation around the above | periods, stocks, redundancy choices |
+
+Dedicated guides: [FMECA/FMEA](https://cabopen.github.io/cab-designer-skills/guides/fmeca-fmea-analysis.html),
+[Fault Tree Analysis](https://cabopen.github.io/cab-designer-skills/guides/fault-tree-analysis.html),
+[Markov processes](https://cabopen.github.io/cab-designer-skills/guides/markov-processes.html),
+[Stochastic Petri nets](https://cabopen.github.io/cab-designer-skills/guides/stochastic-petri-nets.html),
+[Monte Carlo simulation](https://cabopen.github.io/cab-designer-skills/guides/monte-carlo-simulation.html),
+[Fitting reliability and test data](https://cabopen.github.io/cab-designer-skills/guides/fitting-reliability-and-test-data.html),
+[Optimising maintenance and spares](https://cabopen.github.io/cab-designer-skills/guides/optimising-maintenance-and-spares.html).
+
+### Workflow (Runbook 42 framing → Runbook 1/2/48 discipline)
+
+1. **Identify, iteratively.** Runbook 42: search and identify risks, rank by
+   severity and/or occurrence, then treat, prevention to reduce
+   probability, protection to reduce severity. Bottom-up FMECA/APR
+   (Failcab, 5 guide words for the functional pass) enumerates modes;
+   the deductive pass questions each function for loss, degradation or
+   untimely operation, including environmental perturbations and
+   sensitivities. Decomposition granularity is your choice, functional,
+   temporal, process, task (Runbook 42 §1.1), but state it.
+2. **Fit what is unknown.** Rates/laws from tests or field returns via
+   Cabmodel before quantifying (heterogeneous conditions, censoring,
+   acceleration, Runbook 33/36 patterns in the fitting guide).
+3. **Quantify by shape, not habit.** Static combinations → fault tree;
+   memoryless repairable dynamics → Markov; timed/resource dynamics →
+   Petri; arbitrary workbook uncertainty → Monte Carlo. Standards named
+   in the sources anchor formats: CEI 61025/ARP4761 (fault trees),
+   CEI 60812 & MIL-STD-1629A & AIAG-VDA (FMECA variants), EN 61508
+   safety architectures (Runbook 40).
+4. **Name the metric.** `R(t)`/`Q(t)`; `P(Top)` at a stated truncation;
+   `A(t)` vs asymptotic availability vs horizon-mean `E[A]`; MTTF/MTBF/
+   MUT/MDT; PFD/PFH; Birnbaum/Fussell-Vesely; criticity/IPR scores.
+   Most dependability disputes are metric confusions, not arithmetic.
+5. **Cross-check (Runbook 1/Runbook 2/Runbook 48).** Same system, same data, second
+   formalism: Runbook 1 compares evaluation methods on one water-supply system,
+   Runbook 2 calculation vs Monte Carlo, Runbook 48 one architecture across tools.
+   Start from Runbook 69's conservative analytic availability for a cheap bound.
+   Report the gap.
+6. **Act and record residual risk.** Importance/criticity ranking drives
+   redundancy, prevention/protection actions, maintenance periods and
+   spares (maintenance guide); Runbook 3's mechatronic table (feared event →
+   system effect → action: redundancy here, breaker there) is the output
+   format to imitate. Exit condition: a statement naming boundary, modes,
+   methods, metrics, assumptions and remaining risks.
+
+### Worked micro-pattern (Runbook 3, armed actuator chain)
+
+A computer drives a motor from a position sensor (processor + RAM +
+28 VDC converter feed). Step 1 (Failcab-style): converter loss, input
+short-circuit, sensor/electronics failures as feared events with system
+effects and actions (redundancy except the mechanism itself; breaker/fuse
+protecting the general bus). Step 2: quantify the surviving architecture
+with the method its shape dictates (fault tree for the feared loss event;
+Markov/Petri once repair enters). Steps 3–5: name `P(loss)` vs availability,
+cross-check by simulation, act on the dominant cut set or mode.
+
+### Pitfalls and abstention
+
+- Quantifying before identifying: a precise number for an incomplete mode
+  list (Step 1 exists to prevent this).
+- Scores quoted as probabilities (IPR, criticity colours) or `E[A]` quoted
+  as `A(t)`: the two most common dependability reporting errors in these
+  sources.
+- Independence, repair-as-new and instantaneous-switching assumptions are
+  embedded differently in each formalism, list them per method, per Runbook 68.
+- Standards beyond those named above are TODO / Unverified in source here.
+
+### Runbooks and examples for reference
+
+- Runbook N°1, Comparer des méthodes d'évaluation de SdF (alimentation en eau):
+  https://cabinnovation.com/sites/default/files/fichiers/TP%201.pdf
+- Runbook N°2, Calcul vs simulation de Monte-Carlo:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%202_0.pdf
+- Runbook N°3, Analyse de risques et fiabilité d'un système mécatronique:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%203.pdf
+- Runbook N°11, Fiabilité opérationnelle de systèmes en réseaux:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2011.pdf
+- Runbook N°34, Exploitation d'une installation pétrolière (ARGENO V.2):
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2034.pdf
+- Runbook N°40, Évaluation des architectures EN 61508:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2040.pdf
+- Runbook N°42, AMDEC et analyses dysfonctionnelles:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2042.pdf
+- Runbook N°48, Évaluation d'une architecture (plusieurs outils):
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2048.pdf
+- Runbook N°69, Disponibilité opérationnelle par formules analytiques:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2069_0.pdf
+
+### Concept references
+
+Background reading (Wikipedia): [Reliability engineering](https://en.wikipedia.org/wiki/Reliability_engineering), [Failure mode and effects analysis](https://en.wikipedia.org/wiki/Failure_mode_and_effects_analysis), [Fault tree analysis](https://en.wikipedia.org/wiki/Fault_tree_analysis), [Markov chain](https://en.wikipedia.org/wiki/Markov_chain), [Petri net](https://en.wikipedia.org/wiki/Petri_net).
+
+CAB tools pages: [CAB Designer product page](https://cabinnovation.com/node/391), [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+
+
+## Designing a drone: optimisation, uncertainty and aerodynamic coupling
+
+<!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+### Problem and when to use it
+
+You are sizing a drone (geometry, mass, energy, aerodynamics) and want the
+*best* configuration, robust to uncertain operating conditions. The CAB
+Designer presentation reports this class of result directly: hybridisation
+of global and local search found **+30 % elongation (>500 km) for the 4 kg
+Cabiota electric drone** (Presentation V.2, slide 10). That slide gives the
+outcome, not the model layout, so this guide sequences the documented
+workflows that produce such a study, and flags where the sources stop.
+
+Tools: `cab-designer-optimisation`, `cab-designer-simulation`,
+`cab-designer-optimisation-simulation-coupling` and, for aerodynamic
+coefficients from an external solver, `cab-designer-external-interface`.
+Start with the routing table in the [guide index](https://cabopen.github.io/cab-designer-skills/guides/index.html).
+
+> Source honesty note: the presentation's drone result (slide 10, Cabiota)
+> and the manual's Xfoil profile-shaping example (User Manual EN §5.3,
+> pp. 18–19; V3 §5.3) are documented separately. The combined drone workflow
+> below is a composition of those documented patterns, not a claim that the
+> manual couples Xfoil specifically to that drone.
+
+### Step 1: Deterministic sizing search (optimisation skill)
+
+1. Open `Designer.xlam` (V2) or the V3 suite package in Excel; the
+   workbook calculation must already compute the performance function
+   (e.g. range/endurance proxy) from candidate parameters. (V3 manual
+   §§1.2–1.3 for prerequisites, trusted locations and licence activation.)
+2. Define decision variables with *Parameters* → table `DATA`: wing/airframe
+   dimensions as `Real` (bounded), discrete choices (motor, cell count) as
+   `Integer`/`Binary`/`Alphanumeric` (§2.2 of the optimisation skill).
+3. Define the criterion and constraints with *Criteria and Constraints* →
+   `RESULT`/`Objective`: maximise range (or minimise mass), with inequality
+   constraints such as mass ≤ limit, stall/structural bounds, cost caps.
+   Choose penalty vs interior-point handling deliberately and record it.
+4. Run *Optimisation*: set genetic-algorithm loops and simplex steps
+   (real variables only), `Reset` for a cold start or warm-start from
+   previous `Init/End`. The hybrid GA + Nelder–Mead scheme exists precisely
+   to avoid local optima in multi-modal design spaces (§2.1).
+5. Inspect with Assessment (one configuration) and 2D/3D Curve around the
+   optimum before believing it, `cab-designer-assessment-and-curves`.
+
+Exit condition: a retained `Init/End` configuration with its `Objective`
+value and constraint margins stated.
+
+### Step 2: Aerodynamic coefficients from Xfoil (external-interface skill)
+
+Use this when coefficients (lift/drag) come from a solver, not cell formulae
+, the manual's worked pattern (§5.3, pp. 18–19):
+
+1. Save `xfoil.exe`, `pplot.exe`, `pxplot.exe` in `C:\xfoil` (manual's
+   example location; adapt paths as text, preserve them verbatim in the
+   interface columns).
+2. Create the interface (`External_Application = 1`) and lay out sequential
+   action columns: `Calculation` (`All`) → `Write` profile/commands/batch
+   files → `Launch`/`LaunchWait` the batch → `Wait` only if the example
+   requires it → `Read` results → `Calculation`. The manual's example
+   minimises drag coefficient CD at lift CL = 0.5 for a profile derived
+   from the symmetric Naca 0010 by varying relative thickness and curvature,
+   at Reynolds number 80,000, incidences 0–10° in 0.5° steps.
+3. Wire the read-back coefficient into the `RESULT` criterion, then run the
+   Step-1 optimisation unchanged, each evaluation now executes the columns.
+
+Exit condition: the optimisation's `Objective` demonstrably reacts to the
+external solver's output (change one geometry parameter, confirm the
+coefficient and criterion move).
+
+### Step 3: Uncertainty: is the design robust? (simulation + coupling skills)
+
+1. Replace fixed operating inputs (wind, gusts, payload, temperature, unit
+   costs if relevant) with `RANDOM` variables under named laws (20 laws in
+   V2 §3.2; the V3 manual lists 17, confirm in Help, see the extraction
+   summary). Declare outputs in `SIMULATION_RESULTS`: mean range, quantile
+   (e.g. Q90) of range, probability of falling below a mission threshold.
+2. Characterise the Step-1 optimum with a simulation run (graphs/details as
+   needed). This does not re-search, it tells you the dispersion around the
+   chosen point.
+3. If the optimum is fragile, re-optimise the *statistic*: coupling detects
+   `Monte_Carlo_Simulation = true` and asks for simulations per evaluation.
+   Optimise a mean with the rough-then-fine setting (minimum simulations +
+   rejection-risk level; V3: risk levels 1–3), or a quantile Qα directly.
+   Budget honestly: the presentation's typical uncoupled cost is
+   5,000 evaluations × 5,000 simulations = 25 million (slide 17).
+
+Exit condition: a configuration *plus* its distributional guarantee, e.g.
+"mean range X, Q90 below Y with probability α", both numbers quoted with
+the simulations-per-evaluation setting that produced them.
+
+### Pitfalls and abstention
+
+- Do not quote the presentation's "+30 % / >500 km" as a promise for your
+  drone: it is that study's reported outcome (slide 10), with no model
+  definition in the sources. TODO / Unverified in source: the Cabiota
+  model's variables, constraints and solver settings.
+- Do not invent Xfoil command files: copy the manual's example interface
+  columns and Examples-workbook conventions (`C:\xfoil\...` paths verbatim).
+- No headless/CLI optimisation run is documented in any version; runs are
+  operator-driven in Excel (see the index's grounding note).
+
+### Concept references
+
+Background reading (Wikipedia): [Genetic algorithm](https://en.wikipedia.org/wiki/Genetic_algorithm), [Nelder–Mead method](https://en.wikipedia.org/wiki/Nelder%E2%80%93Mead_method), [Monte Carlo method](https://en.wikipedia.org/wiki/Monte_Carlo_method).
+
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Designer product page](https://cabinnovation.com/node/391), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+
+
+## Designing experiment plans (DOE): choose the tests before running them
+
+<!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+### Problem and when to use it
+
+Experiments are expensive; a badly placed test matrix wastes the budget on
+uninformative runs. [Cab Designer](https://cabinnovation.com/node/391)'s contribution, the subject of Runbook 61, is
+using global optimisation to *plan* the experiments (which factor
+combinations, how many runs) and then to exploit the results. The
+executable skill is `cab-designer-design-of-experiments`; this guide walks
+the documented cases. Concept background:
+[Design of experiments](https://en.wikipedia.org/wiki/Design_of_experiments),
+[Sensitivity analysis](https://en.wikipedia.org/wiki/Sensitivity_analysis)
+(Wikipedia).
+
+### The pattern (Runbook 61/62)
+
+1. **Model and budget first.** Choose the response model form and count
+   its parameters against the affordable runs. Runbook 62's discipline: with
+   ~10 experiments affordable, the model has ~10 parameters, a
+   4-factor degree-2 linear model with cross terms and no intercept
+   (4 + C(4,2) = 10) for its mixture.
+2. **Draw the domain.** Runbook 62 step 1 represents constraints graphically:
+   factor bounds, forbidden mixture tenors (safety), relational
+   constraints (constant ratios/sums from chemistry), Σ proportions = 100 %.
+   Pure products sit at the triangle vertices.
+3. **Optimise the plan (D-optimality).** The design matrix is the decision
+   vector; maximise the determinant of the Fisher information matrix
+   (= inverse covariance matrix), minimising estimator variance (Runbook 62
+   step 2). Domain constraints enter as `RESULT` inequalities; the
+   criterion is computed in the workbook from the design matrix.
+4. **Run, fit, then optimise conditions.** Runbook 62 step 3 finds optimal
+   conditions from the experiment results via the fitted model. That
+   second optimisation, the product/formulation itself, is ordinary
+   Cab Designer optimisation (`cab-designer-optimisation`).
+
+### Worked patterns
+
+- **Mixture formulation (Runbook 62, fuel):** 3 constituents + temperature
+  (20–50 °C); safety tenors and ratio/sum constraints shape a triangular
+  domain; ~10 D-optimal runs support the 10-parameter model.
+- **Formulation compromise (Runbook 65, explosive):** 12 experiments over
+  4 coded factors in [−1, 1] (HMX/NTO, wax, aluminium, TNMA-for-TNT
+  substitution); two responses, detonation velocity D and sensitivity
+  criterion CS, each fitted by degree-2 polynomials, then the
+  efficacy/safety compromise is optimised. Multi-response DOE ends in a
+  trade-off decision, not a single optimum.
+- **Sensitivity testing (Runbook 60, one-shot pyrotechnics):** items are
+  destroyed by functioning, so the plan *is* the stimulus sequence:
+  Neyer's D-optimal method, improved with global optimisation, estimates
+  the threshold law's parameters from the fewest informative stimuli.
+  (A Bayesian-treatment Runbook 60 v2 exists.)
+- **Accelerated-test planning (Runbook 64):** D-optimal planning (Caboum method)
+  for temperature + fatigue tests; Weibull-2P reliability coupled to
+  Arrhenius and Basquin laws; maximise the planned-observables likelihood
+  to gain precision or cut test count. See also
+  [Stress-testing a system](https://cabopen.github.io/cab-designer-skills/guides/stress-testing-a-system.html).
+
+### Pitfalls and abstention
+
+- Parameters ≥ runs, or a near-singular design matrix, and the D-criterion
+  collapses, shrink the model (Runbook 62's counting discipline) before
+  optimising anything.
+- Safety/domain constraints are not decorations: dropping Runbook 62's forbidden
+  tenors produces an unexecutable (or unsafe) plan with a prettier
+  determinant.
+- No DOE wizard/factorial catalogue is documented in the manuals: the
+  design criterion is computed in your workbook (operator's model matrix);
+  TODO / Unverified in source for any built-in generator.
+- Never extrapolate fitted response surfaces outside the designed domain
+  without flagging it (Runbook 65's compromise is searched *inside* the cube).
+
+### Runbooks and examples for reference
+
+- Runbook N°60, Sensibilité et fiabilité des systèmes pyrotechniques:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2060_0.pdf
+  (Bayesian v2: https://cabinnovation.com/sites/default/files/fichiers/TP%2060%20V2.pdf)
+- Runbook N°61, Les plans d'expériences:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2061.pdf
+- Runbook N°62, Plan d'expériences relatif à un mélange:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2062.pdf
+- Runbook N°64, Planification optimale d'essais accélérés (usure):
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2064.pdf
+- Runbook N°65, Formulation d'un explosif par plan d'expérience:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2065_0.pdf
+
+### Concept references
+
+Background reading (Wikipedia): [Design of experiments](https://en.wikipedia.org/wiki/Design_of_experiments), [Sensitivity analysis](https://en.wikipedia.org/wiki/Sensitivity_analysis).
+
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+
+
+## Optimising shapes, trajectories and experiment plans
+
+<!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+### Problem and when to use it
+
+The decision variables are continuous geometry, a trajectory, a mixture or
+an experiment design, and the objective is multi-modal enough that local
+search stalls. This is [Cab Designer](https://cabinnovation.com/node/391)'s home ground (hybrid GA + simplex; the
+GENCAB predecessor in the older runbooks). This guide collects the documented
+design-optimisation patterns; the executable workflow is the
+`cab-designer-optimisation` skill. Start from the [guide index](https://cabopen.github.io/cab-designer-skills/guides/index.html).
+
+### Pattern 1: Size a flying machine (Runbook 73 drone, Runbook 81 wing, Runbook 59 blade)
+
+Runbook N°73 sizes a 2.5 kg drone: catapult launch at 15 m/s at sea level, then
+longest possible flight at 3 km / 25 m/s carrying 800 g payload. Only six
+parameters are optimised, span and mean chord (`Real`), tip profile, root
+profile, propeller type and motor type (`Alphanumeric` catalogue choices),
+with taper fixed a priori (½) and winglets fitted. The model is split into
+mass estimation, aerodynamics, propulsion, and a typical-mission model;
+outputs compared are consumption, payload, speed, autonomy and radius of
+action. Runbook N°81 (optimal aircraft-wing design) is the same pattern at wing
+scale; Runbook N°59 shapes a helicopter rotor blade; the presentation adds the
+outcome figure (+30 % elongation/range for the 4 kg Cabiota drone, see the
+[drone guide](https://cabopen.github.io/cab-designer-skills/guides/designing-a-drone.html)).
+
+Steps: build the performance/mission calculation → `DATA` with the few
+influential parameters (fix the rest at typical values, explicitly) →
+criterion (autonomy/range) with mass/payload constraints in `RESULT` →
+optimise → Curve/Assessment around the optimum. Catalogue (`Alphanumeric`)
+parameters are how profile/motor/propeller databases enter the search.
+
+### Pattern 2: Shape by coefficient optimisation (Runbook 58, Runbook 18)
+
+Runbook N°58 optimises a 3D-printed motor assembly jointly with additive
+manufacturing constraints ("best solutions without constraints" framing in
+its objective); Runbook N°18 optimises solar-concentrator spiral coefficients
+under slope constraints at checked points (see the
+[solar plant guide](https://cabopen.github.io/cab-designer-skills/guides/planning-a-solar-plant.html)). Shape families get
+coefficient variables (`Real`); manufacturing/physics conditions become
+inequality constraints at discretised points, never a single aggregated
+constraint when the physics is pointwise. Runbook N°10 is the cautionary
+companion: worst-case analysis of a magnetoresistive position sensor's
+precision, bound the error sources before optimising anything.
+
+### Pattern 3: Trajectory (Runbook 35)
+
+Runbook N°35 chooses the best emergency landing trajectory for an aircraft that
+has lost its engines, to reach a runway. Variables are trajectory/path
+parameters in the workbook model; criterion and constraints (reach the
+runway, energy/height margins) in `RESULT`; hybrid search over a
+multi-modal path space. Same workflow as Pattern 1 with path parameters in
+`DATA`; feasibility constraints (minimum altitude over obstacles etc.) are
+cell inequalities the operator must encode from the scenario.
+
+### Pattern 4: Design of experiments (Runbook 61, Runbook 62, Runbook 65)
+
+Runbook N°61 introduces plans d'expériences (DOE): planning then resolving
+experiments with a global optimisation tool. Runbook N°62 treats mixture
+designs by maximising the determinant of the Fisher information matrix
+(inverse of the estimator covariance matrix), minimising estimator variance
+, i.e. the *points* of the experiment are the decision variables.
+Runbook N°65 formulates an explosive by experimental design. Workflow:
+
+1. Encode candidate-factor settings as `DATA` variables (continuous factor
+   levels `Real`; choice factors by type), the response model in cells.
+2. Criterion: D-optimality proxy from the Runbook (determinant of information
+   matrix / inverse covariance trace, as your calc computes it), or
+   response quality under cost constraints.
+3. Optimise the design points; then run the experiments and fit responses
+   with Cabmodel-style regression where applicable. The runbooks document the
+   optimisation of the plan, not a DOE wizard in the software, the model
+   is yours.
+
+### Pattern 5: Climate-scale scenario (Runbook 80)
+
+Runbook N°80 (Earth temperature at end of century) is listed among the runbooks; its
+internal model was not extracted in depth for this guide. Treat it as a
+pointer that workbook-scale coupled models (here: climate-response
+parameters under uncertainty via the simulation skill) follow Patterns 1–2
+, TODO / Unverified in source for its variables/criterion; read the PDF
+before citing specifics.
+
+Exit condition (all patterns): retained parameter set with criterion value,
+every constraint's margin, and the list of parameters deliberately *fixed*
+(not optimised) recorded beside the result.
+
+### Pitfalls and abstention
+
+- Fixing influential parameters silently invalidates "optimal": Runbook 73's
+  discipline (six optimised, taper/winglets fixed and stated) is the model.
+- Pointwise physics (slope, clearance) needs pointwise constraints; one
+  aggregate constraint hides local violations.
+- DOE criterion choice (D-optimality vs response) changes the design:
+  state which Runbook objective you implemented.
+
+### Runbooks and examples for reference
+
+- Runbook N°10, Analyse pire cas d'un capteur magnétique:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2010_0.pdf
+- Runbook N°35, Optimisation d'une trajectoire d'atterrissage d'urgence:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2035.pdf
+- Runbook N°58, Optimisation d'un ensemble de motorisation imprimé 3D:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2058.pdf
+- Runbook N°59, Optimisation de la forme d'une pale de rotor d'hélicoptère:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2059.pdf
+- Runbook N°61, Les plans d'expériences:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2061.pdf
+- Runbook N°62, Plan d'expériences relatif à un mélange:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2062.pdf
+- Runbook N°65, Formulation d'un explosif par plan d'expérience:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2065_0.pdf
+- Runbook N°73, Dimensionnement d'un drone:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2073.pdf
+- Runbook N°80, Température de la Terre à la fin du siècle:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2080.pdf
+- Runbook N°81, Conception optimale d'une aile d'avion:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2081_0.pdf
+
+### Concept references
+
+Background reading (Wikipedia): [Design of experiments](https://en.wikipedia.org/wiki/Design_of_experiments), [Genetic algorithm](https://en.wikipedia.org/wiki/Genetic_algorithm), [Sensitivity analysis](https://en.wikipedia.org/wiki/Sensitivity_analysis).
+
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+
+
+## Evaluating production and networked systems: and comparing the methods
+
+<!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+### Problem and when to use it
+
+Capacity, availability and service quality of a *system*, a production
+line, a flexible workshop, an oil installation, an energy/telecom/transport
+network, a water-supply system, where the answer depends on method
+(analytic calculation vs Monte Carlo vs Markov vs Petri simulation) as
+much as on data. This guide routes by system shape and teaches the
+comparison discipline the runbooks insist on. Start from the
+[guide index](https://cabopen.github.io/cab-designer-skills/guides/index.html) and the [reliability guide](https://cabopen.github.io/cab-designer-skills/guides/assessing-system-reliability.html).
+
+### Step 1: Same problem, several methods (Runbook 1/Runbook 2/Runbook 48)
+
+1. Runbook N°1 treats one problem (a water-supply system: reservoir, high-level
+   sensors, …) by *comparing* dependability evaluation methods on the same system;
+   Runbook N°2 compares analytic calculation against Monte Carlo results for
+   the same assemblies (reliability at 1000 h); Runbook N°48 shows one
+   architecture treated by several modelling tools as detail requires.
+2. Practical rule: compute the cheap analytic bound first (Runbook N°69's
+   conservative operational-availability formulas), then simulate
+   (Monte Carlo/Petricab) the cases the bound cannot settle, and *report
+   the gap* between methods as part of the answer. Agreement within
+   tolerance validates both; disagreement localises the modelling error
+   (usually independence or repair assumptions).
+
+### Step 2: Production capacity and flexible workshops (Runbook 4/Runbook 6)
+
+1. Runbook N°4 evaluates and optimises the capacity of a production means on
+   the IMDR/ESRA MINIPLANT test case; Runbook N°6 studies a flexible workshop.
+   Model stations, buffers and breakdowns as a stochastic Petri net
+   (Petricab: places = station states/buffers, transitions = cycle and
+   failure/repair laws, guards for blocking) or Markov chains for small
+   memoryless systems (Supercab).
+2. Outputs: throughput/capacity, mean markings (the bottleneck queue),
+   utilisation from mean firings, downtime costs, `Resultats_MC` in
+   Petricab. Optimise capacities/buffers only via the documented Cab
+   Designer optimisation around the model (or accept manual iteration):
+   Petricab evaluates, it does not search.
+3. Runbook N°32 (automatic generation of recursive simulation models) documents
+   generating the simulation model from an architecture description, use
+   its discipline (generate, don't hand-build repeatedly) when variants
+   multiply.
+
+### Step 3: Field-scale production availability (Runbook 34)
+
+Runbook N°34 exploits an oil installation (ARGENO V.2 test case by Fractal
+Système and Total): production availability of a field installation with
+many producing units. The transferable shape: units fail/repair, crews and
+spares are shared, production is the integral of unit states. Model as
+Route 3 in the reliability guide (Petricab) or externally via GRIF
+coupling (Runbook N°84; manual §5.3 pattern with `Result_value`). This is the
+closest documented analogue for utility-scale assets (incl. the wind-farm
+guide's availability step).
+
+### Step 4: Networked services (Runbook 11)
+
+Runbook N°11 evaluates operational reliability of networked systems (energy,
+telecommunication, transport): service offered to users, not component
+health, is the metric. Steps: define service states (user supplied or not)
+over network elements; quantify with Cabtree (service-loss event
+combinations) or Supercab architectures (subsystem availabilities composed
+by `=EvaluerSystemeGlobal(...)`); report service availability with the
+element assumptions listed. Runbook N°3 (mechatronic risk analysis + reliability
+evaluation: computer commanding a motor from a position sensor) is the
+small-scale template combining New Failcab-style risk analysis with
+quantification.
+
+Exit condition: capacity/availability figures each labelled with method,
+assumptions (independence, repair-as-new, mean vs point availability) and
+the analytic-vs-simulation gap where both exist.
+
+### Pitfalls and abstention
+
+- Comparing methods on *different* input data proves nothing (Runbook 1/Runbook 2 use
+  the same system/parameters deliberately).
+- Runbook 34's ARGENO internals and Runbook 4's MINIPLANT parameters are case data in
+  the PDFs/embedded files, cite them from there, not from this summary.
+- Mean availability over a horizon (Petricab) vs availability at `t`
+  (Markov) vs static probability (fault tree): never substitute silently.
+
+### Runbooks and examples for reference
+
+- Runbook N°1, Comparer des méthodes d'évaluation de SdF (alimentation en eau):
+  https://cabinnovation.com/sites/default/files/fichiers/TP%201.pdf
+- Runbook N°2, Calcul vs simulation de Monte-Carlo:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%202_0.pdf
+- Runbook N°3, Analyse de risques et fiabilité d'un système mécatronique:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%203.pdf
+- Runbook N°4, Évaluation et optimisation de la capacité d'un moyen de production (MINIPLANT):
+  https://cabinnovation.com/sites/default/files/fichiers/TP%204.pdf
+- Runbook N°6, Étude d'un atelier flexible:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%206_0.pdf
+- Runbook N°11, Fiabilité opérationnelle de systèmes en réseaux:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2011.pdf
+- Runbook N°32, Génération automatique de modèles de simulation récursive:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2032.pdf
+- Runbook N°34, Exploitation d'une installation pétrolière (ARGENO V.2):
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2034.pdf
+- Runbook N°48, Évaluation d'une architecture (plusieurs outils):
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2048.pdf
+- Runbook N°84, Couplage de [Cab Designer](https://cabinnovation.com/node/391) avec GRIF:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2084.pdf
+
+### Concept references
+
+Background reading (Wikipedia): [Reliability engineering](https://en.wikipedia.org/wiki/Reliability_engineering), [Petri net](https://en.wikipedia.org/wiki/Petri_net), [Markov chain](https://en.wikipedia.org/wiki/Markov_chain), [Systems engineering](https://en.wikipedia.org/wiki/Systems_engineering).
+
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+
+
+## Fault Tree Analysis: from a feared event down to basic failures
+
+<!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+### Problem and when to use it
+
+One feared outcome, loss of braking, loss of service, top event, and you
+need its probability, the minimal failure combinations that cause it, and
+which basic events dominate. That deductive, top-down quantification is
+**Fault Tree Analysis (FTA)**, standardised as CEI 61025 / ARP4761 in the
+New Cabtree manual. Concept background:
+[Fault tree analysis](https://en.wikipedia.org/wiki/Fault_tree_analysis),
+[Reliability engineering](https://en.wikipedia.org/wiki/Reliability_engineering)
+(Wikipedia). Tool: `cab-designer-new-cabtree`; start from the
+[guide index](https://cabopen.github.io/cab-designer-skills/guides/index.html) and the
+[reliability guide](https://cabopen.github.io/cab-designer-skills/guides/assessing-system-reliability.html) for tool selection.
+
+### The model in one page (Manual §§1–2)
+
+The Top Event is a Boolean function of basic events and hierarchical
+subsystems. Cabtree's gate vocabulary:
+
+| Gate | Symbol | Meaning |
+| --- | --- | --- |
+| ET (AND) | `*` | all inputs needed (active redundancy) |
+| OU (OR) | `+` | any input suffices (single point of failure) |
+| OU Exclusif (XOR) | `^` | exactly one |
+| NON (NOT) | `~` | inhibitor / invalidation condition |
+| VOTE k/n | `k(a,b,c...)` | k-out-of-n, auto-decomposed into canonical combinations |
+| Subsystem | `G1, G2, …` | modular blocks, recursive substitution to 30 levels |
+
+Each basic event carries a reliability distribution (`Constant`,
+`Exponential`, `Exp_Repairable`, `Exp_Periodic`, `Weibull`, `Normal`,
+`Lognormal`, `Triangular`; parameters 1–4) giving its unavailability
+`Q(t)`. Workbook sheets: `FaultTree_Input` (expressions, laws, command
+bar), `FaultTree_CutSets` (probability, minimal cut sets, Pareto ranking),
+`FaultTree_Diagram` (vector rendering).
+
+**Repeated events are the trap FTA exists to handle.** The same component
+appearing in several branches makes independent propagation overestimate
+risk; Cabtree instead applies Shannon pivotal decomposition with dynamic
+memoisation of reduced sub-expressions (Manual §1.1). If you hand-combine
+such a tree in a spreadsheet, that overestimate is what you'll produce,
+cf. Runbook 2's calculation-vs-simulation comparison.
+
+### Workflow
+
+1. **Open and configure.** `CABTREE.xlsm`, choose language (Français/
+   English/Español), tick `Example` for the aeronautical school case or
+   start blank (§3 step 1).
+2. **Write the logic.** Top Event title + global expression (manual's
+   example form `(G1+G2)*~d`); each subsystem defined below it
+   (`G1 = a*b*c`, vote `G2 = G1+2(c,d,e)`). Iterate until the syntax check
+   cell says `OK` (undeclared variable, unbalanced parenthesis, circular
+   reference are the documented error classes).
+3. **Parametrise basic events** (label, `Distribution`, parameters 1–4),
+   then `Calculer` for unit unavailabilities `Q(t)` propagated through
+   the tree.
+4. **Cut sets.** `COUPES` runs MOCUS: minimal combinations triggering the
+   Top Event, absorption-simplified, ordered by criticality, with
+   sub-threshold sets discarded at the adjustable truncation cut-off
+   (the manual's default value is an equation object in extraction,
+   TODO / Unverified in source: read it in the workbook). The exact Top
+   Event probability is the exact probabilistic union of retained cuts.
+5. **Importance.** Birnbaum factor (pure structural sensitivity,
+   independent of the event's own probability) and Fussell-Vesely factor
+   (relative contribution to global unavailability), with the combined
+   Pareto histogram/cumulative curve, this is your redesign priority list.
+6. **Draw and report.** `DESSINER` renders the IEC 61025 vector tree
+   (AND blue, OR yellow, XOR salmon, NOT light red, vote orange; basic
+   events green, short/full designations selectable); `RAPPORT` compiles
+   the Word/PDF justification dossier (assumptions, Top Event summary,
+   unit probabilities, full cut-set/importance tables, Pareto + tree).
+
+Exit condition: exact `P(Top)` named, retained cut sets listed with the
+truncation threshold stated, and the dominant events identified by name.
+
+### Worked pattern (manual annex: emergency braking)
+
+Loss of emergency deceleration on landing: main hydraulic line in series
+with an emergency line carrying 2-out-of-3 vote logic; basic events are a
+hydraulic pump (`Exponential`), regulation servovalve (`Weibull`),
+pressure sensor (`Exp_Repairable`), spoiler deployment (`Exp_Periodic`)
+and control bus (`Constant`). The manual reports the exact global
+probability, order-3 and order-4 minimal cut sets, and the pressure sensor
+as Pareto-critical (present in all cut sets). The annex's equation and
+numeric values are table/equation objects in extraction,
+TODO / Unverified in source: read them from the manual annex, do not
+reconstruct them.
+
+### Cross-checks the runbooks insist on
+
+- **Runbook 1/Runbook 2:** compare FTA quantification against analytic calculation and
+  Monte Carlo simulation of the *same* system (identical elements,
+  reliability at 1000 h in Runbook 2), method agreement within tolerance
+  validates both; disagreement localises assumption errors.
+- **Runbook 48:** one architecture treated by several modelling tools as detail
+  requires, FTA for static combinations, Markov/Petri when repair and
+  standby dynamics enter (see the reliability guide's selection table).
+- **FMECA counterpart:** FTA reasons top-down from the feared event;
+  FMECA/FMECA reasons bottom-up from component modes (Runbook 42), the two
+  meet in the middle: FMECA enumerates modes FMEA-style, FTA combines
+  them into the feared event. See [FMECA / FMEA analysis](https://cabopen.github.io/cab-designer-skills/guides/fmeca-fmea-analysis.html).
+
+### Pitfalls and abstention
+
+- Repeated (shared) events quantified by naive independence: overestimated
+  risk, insist on the Shannon/memoised solve (§1.1).
+- Truncation cut-off silently discarding low-probability sets biases
+  `P(Top)` downward: state the threshold with every probability.
+- FTA is static: repair, standby switching and sequencing over time need
+  Supercab/Petricab, not a bigger tree.
+- Exact gate formulae, distribution parameter conventions and the cut-off
+  default are equation objects in extraction: TODO / Unverified in source.
+
+### Runbooks and examples for reference
+
+- Runbook N°1, Comparer des méthodes d'évaluation de SdF (alimentation en eau):
+  https://cabinnovation.com/sites/default/files/fichiers/TP%201.pdf
+- Runbook N°2, Calcul vs simulation de Monte-Carlo:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%202_0.pdf
+- Runbook N°16, Stratégie de déploiement d'une constellation de satellites:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2016.pdf
+- Runbook N°42, AMDEC et analyses dysfonctionnelles:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2042.pdf
+- Runbook N°48, Évaluation d'une architecture (plusieurs outils):
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2048.pdf
+
+### Concept references
+
+Background reading (Wikipedia): [Fault tree analysis](https://en.wikipedia.org/wiki/Fault_tree_analysis), [Reliability engineering](https://en.wikipedia.org/wiki/Reliability_engineering), [Sensitivity analysis](https://en.wikipedia.org/wiki/Sensitivity_analysis).
+
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Designer product page](https://cabinnovation.com/node/391), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+
+
+## Fitting reliability models to test and field data: and designing the test
+
+<!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+### Problem and when to use it
+
+You have data, failures, suspensions, degradation readings, accelerated
+tests, messy field returns, and need defensible reliability numbers:
+fitted law, confidence intervals, extrapolated life at use conditions, and
+a test plan that proves enough. The tool is `cab-designer-cabmodel`
+(maximum likelihood via the hybrid `AlgoG` solver, censoring, acceleration
+laws, Fisher intervals). This guide sequences the documented practical
+works that teach each stage. Start from the [guide index](https://cabopen.github.io/cab-designer-skills/guides/index.html).
+
+### Step 1: Get the data model right (censoring first)
+
+1. Classify every observation before fitting: exact failure, right
+   censoring (suspended), left censoring, interval censoring between
+   inspections (Cabmodel §2 step 2; interval syntax `t1;t2`).
+2. Heterogeneous field data (Runbook N°36: exploiting REX from heterogeneous
+   environments/uses; Runbook N°29: multiple degradation phenomena; Runbook N°50:
+   Bayesian REX exploitation with its limits stated), enter per-unit
+   conditions/covariates, never pool raw times blindly.
+3. Validate the whole pipeline on synthetic data first: Cabmodel's
+   `Simuler Données` generates a Monte Carlo ALT set from known `DATA`
+   parameters; if the fit cannot recover those, the problem is your setup,
+   not the field data.
+
+### Step 2: Fit candidate laws and select (Runbook 19/20/21/33)
+
+1. Configure `Fitting`: reliability law (Weibull 2P/3P, exponential,
+   lognormal, normal, Birnbaum-Saunders) or degradation process (Gamma,
+   Wiener, inverse Gaussian, variance Gamma), time dynamics, and ticked
+   acceleration laws (Cabmodel §2 step 1).
+2. Runbook N°19 fits mechanical reliability models to test/REX data; Runbook N°20 is
+   the Weibull fitting reference (characteristics + adjustment techniques);
+   Runbook N°21 covers accelerated testing and the Standard Accelerated Life
+   model. Selection guide (Cabmodel §1.4): constant rate → exponential;
+   fatigue/wear → Weibull 2P; scatter/minimum life → 3P; cyclic
+   microcracks → Birnbaum-Saunders; multiplicative degradation →
+   lognormal; noisy trajectories → Wiener; shocks → variance Gamma.
+3. Physical failure rates, FIDES-style (Runbook N°33): a Cox-type model
+   `λ = λ₀·exp(ΣβᵢXᵢ)` over five contributors, temperature, thermal
+   cycling, humidity, vibration level, electrical stress, with Arrhenius,
+   Norris-Landzberg, Peck, Basquin and Eyring acceleration factors. Fit
+   λ₀ and the β/acceleration parameters jointly to heterogeneous-condition
+   data; test recoverability on simulated data first (Runbook 33's own method).
+   This mirrors New Failcab's Fault-database bases (also FIDES-based).
+4. Fit with `Optimiser (AlgoG)`; select by AIC/BIC (lower is better) and
+   read B10/B50/MTTF. Runbook N°39 warns about an apparent contradiction in
+   acceleration factors for normal/lognormal laws, check the factor's
+   definition before extrapolating.
+
+### Step 3: Degradation → reliability and residual life (Runbook 44/45/51/53)
+
+1. Fit the degradation process to trajectories (Cabmodel: stationary,
+   power-law, or neural time scaling). Runbook N°44 (stochastic degradation →
+   predictive reliability model, offline/online before use) and Runbook N°45
+   (nonlinear accelerated degradation) are the templates; Runbook N°51 applies
+   the same construction to a battery/accumulator's degradation.
+2. Set the failure threshold; `Calculer Survie & Weibull Équivalente`
+   yields mean residual life (MRE) and an equivalent Weibull `(β, η, R²)`.
+   Runbook N°53 builds a degradation model for accelerated-test equipment and
+   converts it via an acceptability threshold. Runbook N°24 (Bertholon railway
+   ageing model, 4 parameters, two-phase wear used in rail) is a
+   domain-specific alternative the sources document by title/objective,
+   its equations are TODO / Unverified in source here.
+
+### Step 4: Intervals, demonstrations and test design (Runbook 12/41/63/64/71/82/83)
+
+1. Tick `Fisher` (Cabmodel §2 step 5; manual spells the dialog
+   `0ptimisation`): table `INCERTITUDES` gives standard errors and
+   bilateral intervals. Runbook N°41 derives the confidence interval from the
+   Fisher matrix at the MLE; Runbook N°12 builds reliability estimators and
+   intervals from statistical data generally; Runbook N°54/83 estimate
+   reliability *with* a confidence level (how many failures may be
+   tolerated while claiming a reliability).
+2. Demonstrate operational reliability (Runbook N°63: forecast pre-exploitation
+   and in-operation demonstrations); Runbook N°71 implements and optimises an
+   accelerated test campaign to show a product meets its mission *without*
+   necessarily evaluating a success probability, read its framing before
+   promising one.
+3. Design the test before running it: Runbook N°64 plans accelerated tests on
+   wearing equipment by maximising the model likelihood of the planned
+   observables (densities for exact, probabilities for censored data);
+   Runbook N°82 optimises the *sizing* of a reliability test; Runbook N°43 optimises
+   a present-day test procedure. Optimise durations/stress levels/sample
+   sizes in `DATA`, criterion = information/likelihood objective.
+
+Exit condition: fitted law + parameters, AIC/BIC comparison, Fisher
+intervals at a stated confidence level, use-condition extrapolation with
+its acceleration laws named, and (if designing tests) the optimised plan.
+
+### Pitfalls and abstention
+
+- A fitted law is only as good as its censoring coding and acceleration
+  assumptions: record both with every quoted B10/MTTF.
+- FIDES/Cox factors (Runbook 33) and Cabmodel acceleration laws overlap in name
+  (Arrhenius, Peck, Basquin, Eyring, Norris-Landzberg), cite which
+  implementation produced the numbers.
+- Runbook PDFs embed the worked Excel files in the shop (Word) version; the free
+  PDFs are the specification to follow, values in them are case-specific.
+
+### Runbooks and examples for reference
+
+- Runbook N°12, Estimations de fiabilité:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2012.pdf
+- Runbook N°19, Ajustement d'un modèle de fiabilité en mécanique:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2019.pdf
+- Runbook N°20, La loi de Weibull:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2020.pdf
+- Runbook N°21, Les essais accélérés:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2021.pdf
+- Runbook N°29, Exploitation d'un REX à dégradations multiples:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2029.pdf
+- Runbook N°33, Ajustement du modèle FIDES:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2033.pdf
+- Runbook N°36, Exploitation d'un REX hétérogène:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2036.pdf
+- Runbook N°39, Facteur d'accélération (loi normale/lognormale):
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2039.pdf
+- Runbook N°41, Intervalle de confiance par la matrice de Fisher:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2041.pdf
+- Runbook N°43, Optimisation d'une procédure d'essai:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2043.pdf
+- Runbook N°44, Processus de dégradation stochastique prédictif:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2044.pdf
+- Runbook N°45, Dégradation non linéaire accélérée:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2045.pdf
+- Runbook N°50, Exploitation d'un REX par méthodes bayésiennes:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2050.pdf
+- Runbook N°51, Fiabilité d'une batterie d'accumulateurs:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2051.pdf
+- Runbook N°53, Plan d'essai accéléré sous dégradation:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2053.pdf
+- Runbook N°63, Démontrer une fiabilité en opération:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2063.pdf
+- Runbook N°64, Planification optimale d'essais accélérés (usure):
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2064.pdf
+- Runbook N°70, Usure des composants électroniques:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2070.pdf
+- Runbook N°71, Campagne d'essais accélérés de fiabilité:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2071.pdf
+- Runbook N°82, Optimisation du dimensionnement d'un essai de fiabilité:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2082_0.pdf
+- Runbook N°83, Estimation de la fiabilité avec niveau de confiance:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2083_0.pdf
+
+### Concept references
+
+Background reading (Wikipedia): [Accelerated life testing](https://en.wikipedia.org/wiki/Accelerated_life_testing), [Weibull distribution](https://en.wikipedia.org/wiki/Weibull_distribution), [Design of experiments](https://en.wikipedia.org/wiki/Design_of_experiments).
+
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Designer product page](https://cabinnovation.com/node/391), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+
+
+## FMECA / FMEA analysis: failure modes, effects and criticality, bottom-up
+
+<!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+### Problem and when to use it
+
+You know the components (or must list them) and need, for each one: how it
+can fail, what happens at equipment/subsystem/system level, how likely and
+how serious that is, and what to do about it. That inductive, bottom-up
+analysis is the **FMECA** (Failure Modes, Effects and Criticality Analysis;
+French **FMECA** when criticality is scored, the same Failcab workbook
+serves both words). Background:
+[Failure mode and effects analysis](https://en.wikipedia.org/wiki/Failure_mode_and_effects_analysis)
+(Wikipedia). Tool: `cab-designer-new-failcab` (New Failcab V1); the
+executable detail is that skill. Start from the
+[guide index](https://cabopen.github.io/cab-designer-skills/guides/index.html).
+
+> Terminology (Runbook 42): risk identification is iterative, identify, rank by
+> severity and/or occurrence probability, then treat by **prevention**
+> actions (reduce probability) or **protection** actions (reduce severity).
+> Runbook 42 distinguishes the *deductive top-down* route (from feared events to
+> causes of any kind, the APR/Failcab functional analysis, fed by the
+> 5 guide words) from the *inductive bottom-up* route (elementary component
+> failures → equipment → subsystem → system effects), which is the FMECA
+> route below, “notably when the elementary failure modes are known or
+> imposed by standards”. Failcab's APR/FMECA vocabulary follows exactly
+> this split.
+
+### Step 1: Choose the format before touching the sheet
+
+In Failcab's ribbon (`Étude > Format`, manual §2.2):
+
+| Format | Use when |
+| --- | --- |
+| `FMECA Standard` | Fast, versatile hardware analysis: Système, Bloc, Composant, Mode de panne, Taux de panne, Effets, Observable, Criticité |
+| `FMECA CEI 812` | General international industry/rail/energy framing, with Gravité, Probabilité and resulting Criticité separated explicitly |
+| `FMECA MIL-STD-1629A` | Aeronautics/space/defence: local effect, upper-level effect, end effect, and mode ratio |
+| `FMECA Automobile` | AIAG-VDA automotive: G/O/D scoring with automatic IPR and residual IPR |
+| `Nomenclature / Modes` | Building the component (BOM) list first, before enrichment |
+
+### Step 2: Build the structure (columns A/B are automatic)
+
+1. Open `Failcab.xlam`, choose language, tick FMECA (and `Exemple` only to
+   learn the tool on its pre-filled study).
+2. Build the tree with `+ Élément` / `+ Sous-élément` / `+ Risque / Panne`;
+   column A numbering (to 8 levels) is computed, never hand-edit it
+   (`Renumber` after any manual edit). Runbook 42's bicycle brake and Runbook 3's
+   mechatronic actuator chain (converter → computer → motor, position
+   sensor) are the didactic templates: decompose until each leaf is a
+   component whose failures you can enumerate.
+3. For hardware FMECA, list components in the `Composant` column
+   (e.g. “Condensateur C101 (tantale)”, “Diode D204”).
+
+### Step 3: Enrich from the failure-mode libraries
+
+1. `Données > Enrichir étude` → external `Fault database` base → pick
+   Électronique / Mécanique / Fluidique workbook (bilingual FR/EN sheets;
+   sources cited by the manual: FIDES 2022, MIL-HDBK-217F, IEC TR 62380,
+   NPRD-2016, NSWC-11, OREDA, 62/35/36 modes by family set).
+2. Validate column mapping; wildcard recognition (`*Condensateur*tantale*`)
+   generates one line per failure mode with rate, % of mode, equipment
+   effects, detection means and source.
+3. Correct rates to your conditions: operating temperature and environment
+   (Pi_E 1.0 fixed ground … 25.0 missile/launch in the manual's table) via
+   the dynamic `Taux corrigé (h-1)` column (Arrhenius between the 25 °C
+   and 50 °C bases × Pi_E). Edit temperature per line for hot components.
+   FIDES contributors (temperature, thermal cycling, humidity, vibration,
+   electrical stress, Runbook 33) explain *why* these corrections exist; fitting
+   them to your own data is Cabmodel territory
+   ([fitting guide](https://cabopen.github.io/cab-designer-skills/guides/fitting-reliability-and-test-data.html)).
+
+### Step 4: Score, act, and watch the residual risk
+
+- **CEI/Standard scoring:** enter criticity 1 (red/critical, corrective
+  action mandatory), 2 (orange/major) or 3 (green/minor) per the manual's
+  colour convention; MIL format additionally carries the mode ratio.
+- **Automotive scoring:** integer Gravité × Occurrence × Détection (1–10)
+  gives IPR automatically (≥100 red, 40–99 orange, <40 green); the
+  residual `G′, O′, D′` / IPR columns prove the gain after actions.
+- Record prevention/protection actions and their status
+  (`A lancer` / `En cours` / `Soldé`). Runbook 3's table is the pattern: feared
+  event → system effect → risk-reduction action (redundancy for a converter
+  loss; breaker/fuse for an input short-circuit threatening the shared
+  28 VDC bus).
+
+### Step 5: Filter, synthesise, report
+
+1. `Restitution > Filtrer (ET/OU)` extracts decision scopes to a fresh
+   `Sel_hhmmss` sheet without touching the study (`;` AND, `|` OR;
+   `Criticité=1`, `Criticité<=2 ; Etat des actions<>Soldé`,
+   `IPR (G×O×D)>=100`, `Taux corrigé (h-1)>=1E-6` are the manual's
+   documented examples; parent hierarchy is restored automatically).
+2. `Restitution > Synthèse` pivots by a chosen column (detection means,
+   alarm, owner, criticity), splitting `;`-separated alarms on request.
+3. `Mise en page` then `Rapport Word / PDF` on the filtered sheet produces
+   the deliverable dossier (cover, key indicators, critical points, full
+   grid).
+
+Exit condition: an FMECA whose every line carries mode, effects (to the
+level your format separates), rate or score with its environment basis,
+action + status, and a filtered report scoped to the decision at hand.
+
+### When FMECA is not enough
+
+- IPR/criticity are **prioritisation scores, not probabilities**: when the
+  question becomes “probability of the feared event”, quantify with
+  New Cabtree (cut sets, importance factors), see
+  [Assessing system reliability](https://cabopen.github.io/cab-designer-skills/guides/assessing-system-reliability.html).
+- Rates are *consumed* here, not fitted: derive laws from test/field data
+  with Cabmodel first (FIDES adjustment is Runbook 33).
+- Dynamic behaviour (repair, spares, queues) belongs to Petricab/Supercab.
+
+### Runbooks and examples for reference
+
+- Runbook N°3, Analyse de risques et évaluation de fiabilité d'un système mécatronique:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%203.pdf
+- Runbook N°42, AMDEC et analyses dysfonctionnelles (frein de vélo):
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2042.pdf
+
+### Concept references
+
+Background reading (Wikipedia): [Failure mode and effects analysis](https://en.wikipedia.org/wiki/Failure_mode_and_effects_analysis), [Reliability engineering](https://en.wikipedia.org/wiki/Reliability_engineering).
+
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Designer product page](https://cabinnovation.com/node/391), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+
+
+## Markov processes: state-transition models of repairable systems
+
+<!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+### Problem and when to use it
+
+Your system moves between discrete states at rates you can state,
+components fail, are repaired, standbys switch in, and you need
+availability/reliability *over time*, including transients, not just a
+static probability. That memoryless, constant-rate world is exactly
+Markov modelling, implemented here by New Supercab (§§1.1–1.2:
+Kolmogorov equation; Taylor-series transient with scaling-and-squaring,
+stationary solution by Gauss-Jordan inversion, and first-passage
+indicators). Background:
+[Markov chain](https://en.wikipedia.org/wiki/Markov_chain),
+[Reliability engineering](https://en.wikipedia.org/wiki/Reliability_engineering)
+(Wikipedia). Tool: `cab-designer-new-supercab`; tool selection is in the
+[reliability guide](https://cabopen.github.io/cab-designer-skills/guides/assessing-system-reliability.html).
+
+### When Markov fits: and when it does not
+
+Fits: constant transition rates, discrete condition states, repair and
+standby logic expressible as rates between states. Fails (use Petricab
+instead): non-exponential delays, guards/priorities, shared-resource
+queues, token logistics. Fails (use New Cabtree instead): a purely static
+Boolean combination with no time evolution. Runbook 68's whole point is the
+modelling discipline, rules to avoid errors, before any solver runs.
+
+### The three Supercab routes (Manual §3)
+
+1. **Direct matrix.** `Markov`: fill off-diagonal rates in `MAT`
+   (diagonal recomputed), initial vector `INIT` (sums to 1), operational
+   vector `ETAT`, mission time `T`. Read availability at `T`, asymptotic
+   availability, MTTF, MTBF, MUT, MDT and the full time series. Solvers:
+   exact transient (scaling-and-squaring Taylor, order 20–25),
+   stationary system, MTTF from the fundamental matrix of working states,
+   MTBF/MUT/MDT from asymptotic failure-boundary crossing frequency.
+2. **Boolean generator.** `NON (Système Booléen)`: `n` elements with
+   active rate, standby rate and OFF condition (0 = permanently active or
+   a logical standby condition), plus a global success condition
+   (e.g. `a * (b + c)`); `Actualiser` builds the 2^n-state matrix, rates
+   commuting between active/standby per state.
+3. **Architecture evaluation.** `Architecture`: subsystems as redundancy
+   tables (with spares stock and turnaround logistics), internal logical
+   Markov structures, or direct values, composed by one success
+   equation; `Calculer` runs the chain, `Dessiner` builds
+   `Architecture_Graphique`, `Rapport` exports Word/PDF. Cell UDFs
+   (`=Markov(...)`, `=MarkovBooleen(...)`, `=Redondance(...)`,
+   `=RedondanceComplete(...)`, `=EvaluerSystemeGlobal(...)`) cover the
+   same ground formula-side.
+
+### The two modelling lessons that make or break a study
+
+**Group equivalent states (Runbook 30).** Runbook 30 evaluates a satellite
+mechatronic system, 4 identical mechanisms, each with position sensor(s)
+and drive electronics (rates: electronics 1000 fits, sensor 250 fits,
+mechanism 200 fits; standby λON = 10·λOFF), against a reliability
+objective of 0.87 at 10 years across six architectures (none; per-mechanism
+electronics redundancy; global electronics+sensor redundancy; cold-standby
+2oo3 blocks; cold-standby 4oo5 electronics with 1oo8 sensors nominally OFF;
+same with 4oo8 OFF), then re-evaluates the chosen architecture in degraded
+3-of-4-mechanisms operation. Its stated lesson: regrouping equivalent
+states is *necessary* at this complexity, and automatic model generation
+earns its keep. Apply it before the Boolean generator's 2^n explosion
+forces your hand.
+
+**Model the switching, not just the standby (Runbook 68).** Runbook 68's application
+set is a checklist of where Markov models go wrong: cold standby 1oo2
+*with switching delay*, the same commutated by a switch, shared resources
+(one power converter feeding redundant chains), 3oo4 mechanism redundancy,
+a communication system. A switch with a delay is an extra state/phase in
+your chain, if your rates cannot express it, say the model assumes
+instantaneous switching and record the assumption.
+
+### Worked pattern (Supercab annex: hydraulic generation)
+
+Success `a * (b + c)` at `T = 1000 h`: `a` main pumping (active repairable
+1/2) → 0.998004; `b` backup pumping (passive-standby 1/2) → 0.996512;
+`c` distribution (`c1*(c2+c3)`) → 0.994210; **global 0.997985**. Rates
+behind those numbers are equation objects in extraction, read them from
+the manual annex; reuse the *structure* (redundancy table + logical
+structure composed by one equation), not the values.
+
+### Cross-checks
+
+- **EN 61508 architectures (Runbook 40):** evaluate the standard's safety-system
+  architectures (sensors/processing/actuators, each with failure rate λ)
+  by Markov modelling and confront PFD/PFH with the standard's own
+  formulas, operating assumptions stated, the template for “textbook
+  formula vs explicit state model” verification studies.
+- **Runbook 16/Runbook 48:** the same constellation/architecture treated analytically,
+  by Markov chains and by simulation, agreement across formalisms (and
+  the analytic shortcut of Runbook 69 for a conservative first figure) is the
+  study's credibility. See
+  [Evaluating production and network systems](https://cabopen.github.io/cab-designer-skills/guides/evaluating-production-and-network-systems.html).
+
+Exit condition: availability/reliability named by regime (transient at
+`T` vs asymptotic), MTTF/MTBF/MUT/MDT as applicable, state count and
+grouping stated, switching/repair assumptions explicit.
+
+### Pitfalls and abstention
+
+- Memoryless rates fitted to wearing items: constant λ hides ageing,
+  pair with Cabmodel degradation fits ([degradation guide](https://cabopen.github.io/cab-designer-skills/guides/modelling-degradation-and-wear.html))
+  or accept the approximation explicitly.
+- Ungrouped Boolean state spaces explode combinatorially; group
+  equivalents (Runbook 30) or decompose into Architecture subsystems.
+- Exact solver settings (scaling counts, series order beyond “20 to 25”,
+  any state limits) are partly lost in extraction:
+  TODO / Unverified in source, Manual §1.2.
+
+### Runbooks and examples for reference
+
+- Runbook N°16, Stratégie de déploiement d'une constellation de satellites:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2016.pdf
+- Runbook N°30, Modélisation markovienne d'un système mécatronique (regroupement d'états):
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2030.pdf
+- Runbook N°40, Évaluation des architectures EN 61508:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2040.pdf
+- Runbook N°48, Évaluation d'une architecture (plusieurs outils):
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2048.pdf
+- Runbook N°68, Démarche de modélisation markovienne:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2068.pdf
+- Runbook N°69, Disponibilité opérationnelle par formules analytiques:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2069_0.pdf
+
+### Concept references
+
+Background reading (Wikipedia): [Markov chain](https://en.wikipedia.org/wiki/Markov_chain), [Reliability engineering](https://en.wikipedia.org/wiki/Reliability_engineering).
+
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Designer product page](https://cabinnovation.com/node/391), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+
+
+## Modelling degradation and wear: from measurements to remaining life
+
+<!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+### Problem and when to use it
+
+Things wear out gradually, a battery fades, a bearing abrades, a coating
+thins, a crack grows, and you must turn periodic measurements of that
+wear into a reliability statement and a remaining-life estimate. That is
+**stochastic degradation modelling**, the second Cabmodel branch
+(`cab-designer-cabmodel`). Background:
+[Wear](https://en.wikipedia.org/wiki/Wear),
+[Tribology](https://en.wikipedia.org/wiki/Tribology),
+[Fatigue (material)](https://en.wikipedia.org/wiki/Fatigue_(material)),
+[Remaining useful life](https://en.wikipedia.org/wiki/Remaining_useful_life)
+(Wikipedia). Start from the [guide index](https://cabopen.github.io/cab-designer-skills/guides/index.html); fitting mechanics are
+in the [fitting guide](https://cabopen.github.io/cab-designer-skills/guides/fitting-reliability-and-test-data.html).
+
+### Step 1: Pick the degradation process by the trajectory shape
+
+Cabmodel's increments likelihood (§1.2.2) supports four processes; choose
+by observed monotonicity and noise (selection guide §1.4):
+
+| Process | Use it when |
+| --- | --- |
+| Gamma | Strictly monotone, irreversible wear (abrasion, erosion, material loss); increments stay positive |
+| Inverse Gaussian | Strictly monotone wear needing the exact first-passage (threshold-crossing) reliability in closed form |
+| Wiener | Local reversibility / measurement noise around a drift (quasi-monotone trajectories, metrology noise) |
+| Variance Gamma | Shock-loaded damage: jumps plus heavy tails (subordinated Brownian-with-drift) |
+
+The fitted-model plot makes the diagnostic explicit: strictly monotone
+(100 % of increments ≥ 0), quasi-monotone within the manual's recoil bound,
+or non-monotone, read it before trusting a monotone process.
+
+### Step 2: Pick the time kinetics
+
+How wear rate evolves with (equivalent) age (Cabmodel §1.2.3):
+
+- **Stationary**, constant rate; one wear-speed parameter. Abrasive
+  steady wear, stable drift at fixed stress.
+- **Power law**, rate evolves as a power of age; the exponent has direct
+  physical reading: =1 stationary-linear, <1 decelerating (running-in,
+  passivation), >1 accelerating (crack propagation à la Paris law,
+  film-rupture wear, advanced thermomechanical fatigue).
+- **Neural kinetics**, non-parametric rate/shape functions
+  (`1→3→2` for Gamma/Wiener rate+exponent; `1→H→4` for variance Gamma)
+  when no simple equation fits.
+
+Acceleration (temperature, vibration, humidity, cycling) re-scales time
+into equivalent time via the §1.3 law catalogue (Arrhenius,
+Norris-Landzberg, Peck, Basquin, Eyring, Coffin-Manson), the same laws
+as in the [stress-testing guide](https://cabopen.github.io/cab-designer-skills/guides/stress-testing-a-system.html), where Runbook 53's
+temperature+vibration plan is the worked template.
+
+### Step 3: Fit, then convert degradation to reliability
+
+1. Configure `Fitting` (process + dynamics + acceleration laws, sample
+   size, measurement points), enter trajectories, click `Optimiser (AlgoG)`
+   (MLE on increments). Validate on `Simuler Données` synthetic data first
+   when the pipeline is new.
+2. Set the failure threshold (the degradation level you call failure) and
+   run `Calculer Survie & Weibull Équivalente`: reliability is the
+   first-passage distribution, marginal CDF (Gamma), exact expression
+   (inverse Gaussian), or Monte Carlo with 1,500 replicates (Wiener/neural).
+3. Read the **mean residual life (MRE)** by integrating that reliability,
+   and the equivalent Weibull `(β, η)` by least squares on linearised
+   Weibull paper with its `R²`, the bridge back to ordinary reliability
+   language. Runbook 44/45 build exactly this degradation→predictive-reliability
+   model (offline before use; nonlinear accelerated form in Runbook 45).
+
+**Worked pattern (Runbook 51, battery):** lithium-ion capacity fade tracked at
+several temperatures and depths of discharge, ignoring an initial ~10 %
+storage/first-cycle transient; a non-stationary Gamma process accelerated
+by temperature and DOD is fitted, then remaining life is estimated for a
+battery at 30 °C / 50 % discharge sitting at 70 % capacity with a 50 %
+minimum for the application. Same moves, your threshold and conditions.
+
+### Step 4: When wear is not a trajectory: life-phase laws (Runbook 24/37/70)
+
+Not every ageing story is measured degradation:
+
+- **Bertholon model (Runbook 24, railways):** 4-parameter two-phase ageing,
+  constant failure rate, then a rising-rate (Weibull) phase after time T,
+  fitted to (here simulated) field data; a 7-parameter three-phase
+  extension covers the full bathtub curve. Use when only lifetimes exist
+  but the hazard clearly changes regime.
+- **Runbook 37 (non-repairable replacement):** mortality-law fitting from field
+  data plus the optimal replacement instant, the decision endpoint of a
+  degradation/life model (see the
+  [maintenance guide](https://cabopen.github.io/cab-designer-skills/guides/optimising-maintenance-and-spares.html)).
+- **Runbook 70 (electronic wear):** taking component wear into reliability
+  estimates, the check that constant-rate (exponential) electronics
+  assumptions are not silently expiring.
+- **Multiple phenomena (Runbook 29):** field data with several simultaneous
+  degradation mechanisms must be modelled as such (competing processes
+  per mechanism, then combined); a single pooled process hides which
+  mechanism kills first. Equations are in the Runbook, cite it for specifics.
+
+### Pitfalls and abstention
+
+- Threshold choice *is* the reliability definition: quote it with every
+  MRE/Weibull-equivalent figure (50 % capacity in Runbook 51's case).
+- Extrapolating a fitted kinetics law beyond observed ages/stresses,
+  especially power-law exponents > 1, is the classic wear-model failure;
+  flag the observed range beside any remaining-life claim.
+- Wiener vs Gamma is a measurement question, not a taste question: noisy
+  readings on a monotone process fitted as Gamma will bias the rate;
+  use the monotonicity diagnostic from Step 1.
+- Exact process densities/transitions are equation objects in the manual
+  extraction: TODO / Unverified in source, read them in Cabmodel/manual
+  PDF rather than reconstructing formulae.
+
+### Runbooks and examples for reference
+
+- Runbook N°24, Modèle de Bertholon et vieillissement 3 phases:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2024.pdf
+- Runbook N°29, Exploitation d'un REX à dégradations multiples:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2029.pdf
+- Runbook N°37, Remplacement de matériels non réparables:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2037.pdf
+- Runbook N°44, Processus de dégradation stochastique prédictif:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2044.pdf
+- Runbook N°45, Dégradation non linéaire accélérée:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2045.pdf
+- Runbook N°51, Fiabilité d'une batterie d'accumulateurs:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2051.pdf
+- Runbook N°53, Plan d'essai accéléré sous dégradation:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2053.pdf
+- Runbook N°70, Usure des composants électroniques:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2070.pdf
+
+### Concept references
+
+Background reading (Wikipedia): [Wear](https://en.wikipedia.org/wiki/Wear), [Tribology](https://en.wikipedia.org/wiki/Tribology), [Fatigue (material)](https://en.wikipedia.org/wiki/Fatigue_(material)), [Paris' law](https://en.wikipedia.org/wiki/Paris%27_law), [Remaining useful life](https://en.wikipedia.org/wiki/Remaining_useful_life), [Prognostics](https://en.wikipedia.org/wiki/Prognostics).
+
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Designer product page](https://cabinnovation.com/node/391), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+
+
+## Monte Carlo simulation: distributions, quantiles and rare events
+
+<!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+### Problem and when to use it
+
+Your calculation is fine, its inputs are not single numbers. Monte Carlo
+simulation propagates random inputs through the workbook many times and
+returns the *distribution* of each result: mean, spread, quantiles,
+probability of breaching a threshold. That is [Cab Designer](https://cabinnovation.com/node/391) (§3) and the
+simulation half of every coupled stochastic tool in this suite. Background:
+[Monte Carlo method](https://en.wikipedia.org/wiki/Monte_Carlo_method),
+[Importance sampling](https://en.wikipedia.org/wiki/Importance_sampling),
+[Stratified sampling](https://en.wikipedia.org/wiki/Stratified_sampling)
+(Wikipedia). Tool: `cab-designer-simulation`; selection guidance is in
+[TOOL-ROUTING.md](https://github.com/CabOpen/cab-designer-skills/blob/main/TOOL-ROUTING.md).
+
+### Mechanics (Manual §3)
+
+Each random variable is drawn uniform on [0,1) and mapped through the
+inverse distribution function where it exists, the manual's example is
+exponential operating time `TTF = -LN(RAND())/λ`. The 20 named laws (V2
+§3.2; the V3 manual lists 17, confirm in Help, see the extraction summary):
+Beta, Binomial, Chi square, Erlang, Exponential, Gamma, Geometric, Gumbel,
+Hypergeometric, Lognormal, Normal, Normal Standard, Pareto, Pearson,
+Poisson, Student, Triangular, Uniform, Gamma Variance, Weibull.
+
+### Workflow
+
+1. **Declare variables**, *Variables* (Simulation menu) builds `RANDOM`:
+   name, law (drop-down), parameters per the Help button's convention.
+   Never guess a law's parameter order: the manual tabulates none, and
+   “Gamma Variance” is named but undefined in every source.
+2. **Declare results**, *Outputs* builds `SIMULATION_RESULTS`: name,
+   optional graph, output type (average, standard deviation, quantile with
+   its level in the Parameter line, or probability of exceeding / falling
+   below a threshold).
+3. **Wire formulas**, simulation formulas in `RANDOM`'s `Value` column;
+   requested-result formulas in `SIMULATION_RESULTS`' `Value` column.
+   Result cells take names like `Var_1_Average`, `Result_2_Quantile`,
+   `Result_below_threshold`. A law reading a constant cell is the classic
+   silent failure, trace the `Value` wiring first.
+4. **Launch**, *Simulation*: number of draws, graph display, keep-detail
+   options. Exit condition: every declared statistic over a stated draw
+   count (the manual's worked launch example reports an average, a
+   quantile and a 3 % below-threshold risk).
+
+Side effect worth knowing: a simulation run creates
+`Monte_Carlo_Simulation = true` in the file, the trigger that later
+offers optimisation coupling. See
+[Planning a market garden](https://cabopen.github.io/cab-designer-skills/guides/planning-a-market-garden.html) and
+[Simulating a constellation](https://cabopen.github.io/cab-designer-skills/guides/simulating-a-constellation.html) for coupled
+uses.
+
+### Making estimates trustworthy (Runbook 15/17/26/2)
+
+- **Cross-check calculation vs simulation** on the same system (Runbook 2):
+  analytic and Monte Carlo reliabilities at the same horizon; disagreement
+  localises modelling error, not “simulation noise”.
+- **Rare events:** Runbook 15's variance reduction (stratified sampling,
+  importance sampling) concentrates draws in the domain of interest and
+  reweights by total probability, benchmarked there against analytic
+  results (resistance/stress, voting, 1oo2 redundancy) with stated limits.
+  No built-in variance-reduction switch is documented in the manuals.
+- **Quantiles with few runs:** Runbook 17's Wilks order-statistic bounds and
+  bootstrap put distribution-free confidence logic around an estimated
+  quantile, state the sample-size basis.
+- **Tails:** Runbook 26 (extreme-value theory) models a scarcely observed tail
+  and estimates exceedance probabilities beyond your sample, beside, not
+  instead of, direct simulation.
+- **Spreadsheet-scale Monte Carlo** (Runbook 66, solar generator): cell-per-
+  constituent logic formulas (`SI(ALEA()<p;…)` in the French Runbook) plus many
+  repetitions (16,000 runs via Simcab there) give a delivered-power
+  distribution and `P(power ≤ 95 %) = 0` for that case, the pattern for
+  when the “simulation” is your own cell logic.
+
+### When simulation alone is not enough
+
+- Choosing between alternatives *on* a simulated statistic → coupling
+  (optimise the mean with rough-then-fine screening, or the quantile
+  directly). Runbook 85 quantifies the cost problem: 5,000 evaluations × 5,000
+  simulations = 25 million naive draws; its OCBA coupling example cut a
+  63-minute optimisation to 7 minutes (50 rough / 2,000 fine simulations).
+- Fitting the input laws themselves to data → Cabmodel
+  ([fitting guide](https://cabopen.github.io/cab-designer-skills/guides/fitting-reliability-and-test-data.html)).
+- Dynamics with queues/resources → Petricab's internal Monte Carlo
+  ([Stochastic Petri nets](https://cabopen.github.io/cab-designer-skills/guides/stochastic-petri-nets.html)) rather than
+  spreadsheet draws.
+
+### Pitfalls and abstention
+
+- A mean without its quantile/threshold probability hides exactly the
+  tail a decision usually cares about, declare all three output kinds.
+- Seeds/reproducibility, parallel draws and any CLI/headless run are not
+  documented: TODO / Unverified in source. Do not promise a reproducible
+  run or a batch mode.
+- Law parameter orders come from the Help button/workbook, never from
+  memory (see Step 1), and the 20-vs-17 law-list conflict (§3 mechanics)
+  decides availability of Pearson/Student/Gamma Variance.
+
+### Runbooks and examples for reference
+
+- Runbook N°2, Calcul vs simulation de Monte-Carlo:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%202_0.pdf
+- Runbook N°15, Réduction de variance:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2015.pdf
+- Runbook N°17, Estimation d'un quantile (Wilks, bootstrap):
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2017.pdf
+- Runbook N°26, Théorie des valeurs extrêmes:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2026.pdf
+- Runbook N°52, Particules dans un codeur (Monte Carlo):
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2052.pdf
+- Runbook N°66, Perte d'interconnexions dans un générateur solaire:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2066.pdf
+- Runbook N°85, Optimisation à partir de résultats de simulation:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2085.pdf
+
+### Concept references
+
+Background reading (Wikipedia): [Monte Carlo method](https://en.wikipedia.org/wiki/Monte_Carlo_method), [Importance sampling](https://en.wikipedia.org/wiki/Importance_sampling), [Stratified sampling](https://en.wikipedia.org/wiki/Stratified_sampling), [Latin hypercube sampling](https://en.wikipedia.org/wiki/Latin_hypercube_sampling), [Extreme value theory](https://en.wikipedia.org/wiki/Extreme_value_theory).
+
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+
+
+## Optimising across domains (MDO): chaining discipline solvers from Excel
+
+<!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+### Problem and when to use it
+
+No single model owns your problem: aerodynamics lives in XFOIL/AVL,
+propulsion in Qprop, availability in GRIF, costs and geometry in your
+spreadsheet. **Multidisciplinary design optimisation (MDO)** is the
+disciplined coupling of those discipline solvers under one optimiser.
+CAB Innovation's technical note NT-CAB-EXT-2026-006 (4 November 2026,
+“Interfaçage de [Cab Designer](https://cabinnovation.com/node/391) avec des codes de calcul externes”) documents
+the mechanism and four industrial cases; this guide is its operational
+summary. Tools: `cab-designer-external-interface` (the chaining), with
+`cab-designer-optimisation`, `cab-designer-simulation` and
+`cab-designer-optimisation-simulation-coupling` as the outer loops.
+Concept background: [`Multidisciplinary design optimization`](https://en.wikipedia.org/wiki/Multidisciplinary_design_optimization)
+(Wikipedia).
+
+### The mechanism (sequential protocol)
+
+Activation: defined name `External_Application = 1` in the workbook. The
+first columns of the active sheet are action columns, executed left-to-right
+at *every* candidate evaluation (and every Monte Carlo draw). The note's
+canonical cycle (§2.1): `Calculation All` (propagate the `DATA` vector) →
+preventive `Delete` of the previous result file → `Write` inputs/batch →
+blocking `LaunchWait` → `Calculation All` → `Read` results line-by-line →
+`Calculation All` (parse, constraints, penalised `Objective`).
+
+Action primitives (§2.2 of the note, note `Delete` and the `LaunchScript`
+spelling are additions beyond the V2 manual's list; treat the note as
+governing for V3 couplings):
+
+| Action | Target (line 2) | Behaviour |
+| --- | --- | --- |
+| `Calculation` | `All`/`Active` | full workbook recalculation (`Application.CalculateFull`) |
+| `Delete` | full file path | deletes target before execution, prevents reading a previous iteration's results after a solver crash |
+| `Write` | full file path | writes cell contents (lines 3+) as ASCII; stops at first empty cell |
+| `Launch` | CLI command line | asynchronous launch |
+| `LaunchWait` / `LaunchScript` | full command | blocking launch until process exit code returns |
+| `Wait` | seconds | fixed pause |
+| `Read` | full file path | copies result lines into column cells (line 3 onward) |
+
+### The four golden rules (note §7)
+
+1. **Type discrete choices rigorously in `DATA`** (`Integer`/`Binary`/
+   `Alphanumeric`). A catalogue choice mistyped as `Real` gets fractional
+   values (the note's example: profile index 11.01) and meaningless simplex
+   derivatives.
+2. **Delete before every launch**: a `Delete` column immediately before
+   each `LaunchWait`/`LaunchScript`, so a crashed/failed solver leaves the
+   result file absent rather than stale.
+3. **Encapsulate decimals**: on French-locale Windows Excel writes `15,0`
+   where Fortran/C++/Java solvers demand `15.0`, wrap every numeric
+   written value as `=SUBSTITUTE(value,",",".")`.
+4. **Fail with penalised defaults**: batch scripts pre-write aberrant
+   defaults (CD = 999.0, thrust = 0.0, available time = 0.0) to the result
+   file, so a solver failure yields a readable number, the constraint is
+   violated flagrantly, and the 10⁹ penalty rejects the candidate without
+   stopping the optimisation (no `#VALUE!` crash).
+
+### Worked architectures (note §§3–6)
+
+1. **Drone propeller ↔ Qprop (BEM)**, 6 `Real` variables (chord/twist at
+   root/mid/tip, parabolic interpolation over 9 stations); minimise shaft
+   power s.t. thrust ≥ 3.5 N, efficiency ≥ 50 %; 9 action columns
+   (`Delete` → `Write` propeller/motor/batch → blocking launch → `Read` 7
+   values → parse via `VALUE(SUBSTITUTE(...))`). Reported optimum:
+   73.43 W at 3.503 N, η = 71.56 % (initial design was non-feasible).
+2. **Wing ↔ XFOIL → AVL cascade**, 18 columns: XFOIL polars for root and
+   tip profiles (catalogue of 12, discrete `Integer` indices) → Excel
+   polar fits → AVL 3D (lift, induced drag, pitching moment) → minimise
+   total drag s.t. static margin `Cma ≤ −0.05` and lift equilibrium.
+   Mixed discrete/continuous search is the point: profile selection and
+   planform geometry in one vector.
+3. **Constellation ↔ GRIF/Moca-RP (stochastic)**, both flags on
+   (`External_Application = 1`, `Optimisation_Simulation_Coupling = 1`);
+   CSV parameters in, XML results out (1,956 lines), 10,000 life histories
+   per candidate (~5 s); criterion is a *quantile* of available time
+   (`NORM.INV(0.60; …) / 122,581 h`) under a budget quantile constraint,
+   MDO where one discipline is itself a Monte Carlo simulation.
+4. **Market garden ↔ Hector/Ouvretaferme (asynchronous)**, the exception
+   that proves the pattern: no usable API and no external script
+   (`External_Application = 0`); data flows Hector → Excel (PAC XML import
+   of parcels, historical yields/prices/labour), optimisation/simulation/
+   robust coupling run natively in Excel, and the optimised planting plan
+   is re-imported into Hector by photographing the formatted block (OCR).
+   See [Planning a market garden](https://cabopen.github.io/cab-designer-skills/guides/planning-a-market-garden.html).
+
+### Workflow
+
+1. Partition the problem: what stays in Excel (geometry, mass/LCC balances,
+   constraints, parsing) vs. what each external solver owns. Write the
+   coupling order down, sequential columns are explicit, left-to-right,
+   with no automatic fixed-point iteration; if disciplines must iterate to
+   convergence, encode the loop as repeated column groups and say so.
+2. Declare `DATA` with rigorous types (Rule 1); bounds from feasibility,
+   not from the solver's defaults.
+3. Build columns per discipline in dependency order, applying Rules 2–4
+   (Delete → Write → LaunchWait → Read → Calculation) per solver.
+4. Test one candidate manually end-to-end before optimising: force a
+   solver failure and confirm the penalised-default path (Rule 4), and a
+   locale check on decimals (Rule 3).
+5. Optimise (or couple, for stochastic disciplines) and budget honestly:
+   the note's timings are ~10 ms (Qprop), ~1.5 s (XFOIL+AVL), ~5 s
+   (GRIF 10 000 histories) *per evaluation*, evaluations × that cost is
+   your wall-clock.
+
+Exit condition: retained `Init/End` vector with every discipline's outputs
+(thrust/efficiency, CL/CD/Cma, availability/cost quantiles) quoted from
+the same evaluation, plus the column chain that produced them.
+
+### Pitfalls and abstention
+
+- Sequential chaining is not a coupled solver: convergence of discipline
+  iteration, parallelism and any multi-level decomposition are operator
+  architecture choices, not built-ins, the journal paper presents
+  multi-level (system/discipline) optimisation and compute-farm
+  parallelisation as perspectives, not documented V3 features.
+- Batch/token parsing (the note's `findstr`/`for /f` extraction) is
+  workbook-specific craft: copy the pattern, then verify token mapping on
+  a known case (Rule 4's defaults make failures visible, not correct).
+- `Delete`/`LaunchScript` spellings come from the 2026 MDO note; the V2
+  manual lists neither. Confirm against your installed V3 build.
+
+### References
+
+- Technical note NT-CAB-EXT-2026-006 (MDO external coupling):
+  https://cabinnovation.com/telechargements/notes_techniques/Note_Technique_NT-CAB-EXT-2026-006.pdf
+- Technical note V3 (Cab Designer suite overview): 
+  https://cabinnovation.com/telechargements/notes_techniques/Note_Technique_CAB_DESIGNER_v3.pdf
+- Downloads page (V3/V4 packages, tech notes): https://cabinnovation.com/logiciels/telechargement_logiciels.html
+- Concept: [`Multidisciplinary design optimization`](https://en.wikipedia.org/wiki/Multidisciplinary_design_optimization),
+  [Systems engineering](https://en.wikipedia.org/wiki/Systems_engineering) (Wikipedia)
+
+
+## Optimising maintenance and spare stocks: keep the service, cut the cost
+
+<!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+### Problem and when to use it
+
+A repairable system must stay in service for years. The design questions
+are economic: how often to maintain preventively, how many spare parts to
+stock (shared across a fleet?), how many repair teams, and when to replace
+non-repairable items outright. This cluster of runbooks and examples treats
+exactly those questions; the tools are New Supercab (Markov maintenance
+policies), Petricab (repairer pools, spares logistics loops) and Cab
+Designer optimisation (periods and stock levels as decision variables).
+Start from the [guide index](https://cabopen.github.io/cab-designer-skills/guides/index.html); choose the evaluation formalism
+with [Assessing system reliability](https://cabopen.github.io/cab-designer-skills/guides/assessing-system-reliability.html).
+
+### Step 1: Model the maintenance policy (Supercab)
+
+1. States = equipment condition/outcome of maintenance actions. Runbook N°22
+   frames the modelling choice: after corrective maintenance an item may be
+   "as good as new", restored to an intermediate state, etc.; Runbook N°25
+   extends it to preventive + corrective maintenance of wearing equipment.
+2. In New Supercab, encode failure/repair/visit rates in `MAT` (direct
+   mode) or as redundancy-with-repair structures (`=Redondance(...)`,
+   `=RedondanceComplete(m, N, S, LOn, [LOff], [Mu], [Trec], [TAT], [T], [Repairer])`
+   where `S` is spares stock and `TAT` the replenishment delay, the
+   documented UDF for exactly this stock-and-repair loop).
+3. Read availability at `T`, asymptotic availability, MTTF/MTBF/MUT/MDT;
+   Runbook N°69 shows the conservative analytic-formula shortcut for a rough
+   operational-availability figure before any of this machinery.
+
+### Step 2: Optimise periods and stocks (optimisation / coupling)
+
+1. Make the policy parameters decision variables in `DATA`: preventive
+   maintenance period (Real/Integer), spare stock levels (Integer),
+   repairer count (Integer, cf. the production-system pattern with
+   supplier choices and repairer numbers), replacement age for
+   non-repairables.
+2. Criterion in `RESULT`: minimise maintenance + stockout + spareholding
+   cost, constrained by operational availability ≥ target (inequality
+   between cells). Run the hybrid optimiser (penalty or barrier per the
+   optimisation skill). Runbook N°7 (preventive maintenance optimisation),
+   Runbook N°9 (electrical-system maintenance, optimisation from the Journal
+   list) and Runbook N°55 (operational availability & maintenance optimisation)
+   are this pattern.
+3. Runbook N°72 (Maintien en Condition Opérationnelle, MCO) frames the output as
+   a *plan*: optimisation to schedule maintenance actions while improving
+   product availability, carry the optimised periods into a dated action
+   plan, with owners, not just numbers.
+
+### Step 3: Fleet spares and shared stocks (Petricab / Runbook 13 / Runbook 5)
+
+1. Independent per-unit stocks waste money when failures are rare: Runbook N°13
+   (spare-stock optimisation over a fleet of constant-failure-rate
+   components) and Runbook N°5 (repairable system with possibly shared spares)
+   compare provisioning strategies.
+2. In Petricab, model the logistics loop explicitly: failed units →
+   repair (shared repairer pool place) → returned-to-stock place, with
+   `T_Retour_TAT`-style exponential replenishment and the standby-with-stock
+   generator pattern (Annexe B.2: `Nom_Stock`, `Nom_EnTAT`, deterministic
+   exchange). Global variables count failures, repairs and costs.
+3. Read `Resultats_MC`: mean availability `E[A]` (whole horizon, not point
+   availability), expected costs, mean markings (queue lengths at the
+   repair resource = your bottleneck).
+
+### Step 4: Replace or overhaul? (non-repairables)
+
+Runbook N°37 treats non-repairable items: mortality laws fitted from field data
+(Cabmodel skill), then the optimal replacement instant balancing failure
+risk against replacement cost. Feed the fitted law's parameters into the
+Step-2 optimisation as the replacement-age variable's basis.
+
+Exit condition: a maintenance plan stating periods, stock levels, repairer
+numbers and replacement ages, each with its availability/cost basis and
+the formalism (Markov rates vs Petro mean availability) that produced it.
+
+### Pitfalls and abstention
+
+- "As good as new" after repair is a modelling *choice* (Runbook 22), not a
+  default: state the post-maintenance state assumption in every study.
+- Optimising periods on mean cost alone can accept availability dips the
+  service cannot tolerate: keep availability as an explicit constraint.
+- Exact Runbook objective functions/parameters for Runbook 7/9/13/22/25 internals are
+  in the PDFs and their embedded Excel files (shop version), link them
+  below; do not reconstruct values from titles.
+
+### Runbooks and examples for reference
+
+- Runbook N°5, Système réparable avec rechanges éventuellement partagées:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%205.pdf
+- Runbook N°7, Optimisation de la maintenance préventive:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%207_0.pdf
+- Runbook N°9, Optimisation de la maintenance d'un système électrique:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%209_0.pdf
+- Runbook N°13, Optimisation d'un stock de rechange:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2013.pdf
+- Runbook N°22, Modélisation et optimisation de la maintenance d'un matériel réparable:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2022.pdf
+- Runbook N°25, Maintenance préventive et corrective d'un matériel soumis à usure:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2025.pdf
+- Runbook N°37, Remplacement de matériels non réparables:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2037.pdf
+- Runbook N°55, Disponibilité opérationnelle et optimisation de la maintenance:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2055.pdf
+- Runbook N°69, Disponibilité opérationnelle par formules analytiques:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2069_0.pdf
+- Runbook N°72, Maintien en Condition Opérationnelle (MCO):
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2072.pdf
+
+### Concept references
+
+Background reading (Wikipedia): [Predictive maintenance](https://en.wikipedia.org/wiki/Predictive_maintenance), [Reliability engineering](https://en.wikipedia.org/wiki/Reliability_engineering), [Markov chain](https://en.wikipedia.org/wiki/Markov_chain).
+
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Designer product page](https://cabinnovation.com/node/391), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+
+
+## Planning a market garden for next year: cropping plan under weather and price uncertainty
+
+<!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+### Problem and when to use it
+
+You run a market garden (small-scale vegetable production for direct sale)
+and must commit next year's plan before you know the weather, yields or
+prices: how much of each crop, on which beds, with what labour, water and
+cash constraints, maximising expected income without courting a loss year.
+This is a documented CAB case, not just an analogy: the MDO technical note
+(NT-CAB-EXT-2026-006, §6) couples [Cab Designer](https://cabinnovation.com/node/391) to the Hector/Ouvretaferme
+farm-management platform for exactly this problem, 1 ha (8,500 m² open
+field, 1,500 m² under cover), 8 crops, 2,400 h labour ceiling, solanaceae
+rotation ≤ 30 %, solved as deterministic optimisation, then Monte Carlo
+simulation (10,000 draws), then robust coupled optimisation of expected
+margin. The mapping below (from the manual's §4 stock example) is how that
+case is structured; results quoted in the pitfalls note are its reported
+figures.
+
+Manual pattern (§4, pp. 15–16): optimise a stock of **three product types**
+whose **procurement cost and selling price are random variables** under
+different laws; criterion = **expected profit**; stock quantities carry
+**two constraints**; coupling asks for simulations per evaluation, with an
+optimised rough-then-fine mode on a mean criterion.
+
+| Manual example | Your market garden |
+| --- | --- |
+| 3 stocked product types | your crop list (e.g. tomatoes, salad, roots, your choice) |
+| random procurement cost | random input/labour cost per crop (seed, fertiliser, casual labour) |
+| random selling price | random price per crop (market/direct-sale prices) |
+| stock quantities | area per crop (beds or m²), or planting counts |
+| 2 constraints on quantities | land area total; irrigation water quota (or labour-hours cap) |
+| expected profit criterion | expected gross margin over the season |
+| simulations per evaluation | weather/yield/price scenarios per candidate plan |
+
+Tools: `cab-designer-simulation`, `cab-designer-optimisation` and
+`cab-designer-optimisation-simulation-coupling`. Start from the
+[guide index](https://cabopen.github.io/cab-designer-skills/guides/index.html).
+
+### Step 1: Build the season calculation (your agronomy, in cells)
+
+1. For each crop: expected yield per bed, input costs, labour hours, water
+   need, as workbook cells/formulas (operator data; the suite supplies no
+   agronomic model). Profit of a plan = Σ area × (yield × price − costs),
+   with waste/spoilage terms if you model them.
+2. Sanity-check one hand-made plan: enter areas, read profit, margins and
+   constraint use. An optimiser cannot rescue a wrong season model.
+
+### Step 2: Declare the uncertainty (simulation skill)
+
+1. `RANDOM` variables: per-crop yield factor (weather-driven), selling
+   price, and input cost where it varies, each under a named law via
+   *Variables* (choose by your data; the Help button gives each law's
+   parameter convention: e.g. `Triangular` min/probable/max for yields and
+   prices from your records, `Normal`/`Lognormal` where justified).
+2. `SIMULATION_RESULTS`: profit **Average**, `Standard deviation`,
+   a **Quantile** (e.g. a poor-year profit), and `<` threshold probability
+   at break-even (loss probability). Keep graphs for the profit
+   distribution.
+3. Run a first simulation on the hand-made plan: you now see its loss
+   probability and poor-year income, the baseline to beat.
+
+### Step 3: Optimise the cropping plan (coupling skill)
+
+1. Parameters in `DATA`: area per crop as `Integer` (beds) or `Real` (m²)
+   within per-crop bounds (rotation, market absorption, perishability);
+   optionally binary/alphanumeric for technique choices (greenhouse tunnel
+   or open field, catalogue varieties). Documented parameter types also
+   include permutation/arrangement, usable *by analogy* for bed-sequence
+   rotations your calculation encodes; mark that as your modelling choice.
+2. `RESULT`: criterion = expected (mean) profit, `Max`; constraints =
+   total area ≤ available land, water (or labour/cash) ≤ quota, the
+   manual example's two-constraint shape, extended to as many inequalities
+   as your farm needs.
+3. Launch optimisation on the simulated file; accept coupling when asked.
+   Set simulations per evaluation from your compute budget; on the mean
+   criterion enable the optimised mode (minimum simulations + rejection-risk
+   level; V3 manual §4.2: risk levels 1–3) so candidates screen roughly
+   (~50 simulations) before fine assessment (up to 10,000), manual-reported
+   saving ×15–60 depending on problem and risk (EN §4, p. 16).
+4. If income security matters more than the mean, optimise a profit
+   **quantile** criterion instead (coupling supports simulation-result
+   criteria such as Qα, EN §4) and accept the higher compute cost.
+
+### Step 4: Verify the winning plan at fine resolution
+
+1. Freeze the retained areas (`Init/End`) and re-run a standalone simulation
+   with many draws: report mean profit, standard deviation, chosen quantile,
+   and loss probability below break-even.
+2. Check constraints exactly (area, water/labour) and per-crop exposure:
+   a plan whose mean depends on one crop's price spike is fragile, compare
+   with the Step-2 baseline.
+3. Cheap sensitivity: *Assessment* for one-off "what if I drop crop X"
+   evaluations, and 2D *Curve* of profit vs one crop's area around the
+   optimum (1–2 real/integer parameters only).
+
+Exit condition: areas per crop with expected profit, poor-year quantile,
+loss probability, and resource use, each quoted with its simulation count.
+
+### Pitfalls and abstention
+
+- The suite knows nothing about your soil, varieties or markets: yields,
+  prices and laws are operator-supplied and must be defended from your
+  records. Cab Designer contributes distributions, search under constraints,
+  and the coupled evaluation, no more.
+- Optimising the *mean* maximises the average year, not safety: if a loss
+  year ends the business, use the quantile criterion or add a
+  loss-probability constraint (documented output types support both).
+- Rough-screening can discard the true best plan (that is the documented
+  rejection-risk trade-off): always fine-assess the winner (Step 4) and
+  raise the risk setting if the plan's economics hinge on week-level
+  differences.
+
+### Concept references
+
+Background reading (Wikipedia): [Market garden](https://en.wikipedia.org/wiki/Market_garden), [Agrivoltaics](https://en.wikipedia.org/wiki/Agrivoltaics), [Monte Carlo method](https://en.wikipedia.org/wiki/Monte_Carlo_method), [`Robust optimization`](https://en.wikipedia.org/wiki/Robust_optimization).
+
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+
+
+## Planning a project and its tests: sequences, stocks and execution under uncertainty
+
+<!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+### Problem and when to use it
+
+"Plan a project" splits into three different [CAB Designer](https://cabinnovation.com/node/391) cases. Pick yours
+first, using the wrong one is the common failure:
+
+| Interpretation | Documented basis | Tools |
+| --- | --- | --- |
+| A. Optimise the *test plan*: choose test sequences using simulated outcomes | Presentation V.2, slide 19 ("Plan `optimization` from test sequence simulations" / "Test plan (`optimization`/`simulation`)") | Simulation + optimisation coupling |
+| B. Plan *stocks/spares* under random costs and prices | User Manual EN §4 worked example (pp. 15–16) | Simulation + coupling |
+| C. Simulate *project execution*: tasks, buffers, breakdowns, throughput over time | Petricab production-line generator (Manual FR Annexe B.3) | Petricab |
+
+### Case A: Test-plan optimisation (read the limits first)
+
+The presentation lists this as an application example (slide 19) but the
+extracted slide text contains no variables, sequence encoding or budgets.
+What *is* documented is the general machinery such a study must use:
+
+1. Build the workbook calculation of a test sequence's outcome, with
+   sequence choices as `DATA` parameters (scope: `cab-designer-optimisation`
+ , binary/integer/alphanumeric types suit inclusion and ordering choices;
+   permutation/arrangement types exist for orderings, §2.2).
+2. Where test outcomes are stochastic, declare the uncertain inputs in
+   `RANDOM` and the sequence's resulting statistic in `SIMULATION_RESULTS`
+   (mean, quantile, below-threshold probability), `cab-designer-simulation`.
+3. Couple: re-open the simulated file for optimisation, accept the coupling
+   prompt (`Monte_Carlo_Simulation = true`), and optimise the statistic
+   directly, rough-then-fine on a mean if applicable
+   (`cab-designer-optimisation-simulation-coupling`).
+
+TODO / Unverified in source: every case-A-specific element (what the
+sequence variables were, the criterion, constraints and any reported gain)
+, slide 19 is a title-level claim. Confirm the study definition with the
+project owner before presenting numbers; do not back-fill them.
+
+### Case B: Stock/spares planning under uncertainty (fully documented)
+
+The manual's coupling example (§4, pp. 15–16) is a planning problem: choose
+quantities of **three product types** to stock, minimising cost / maximising
+**expected profit**, while procurement cost and selling prices are random
+variables under different laws, and stock quantities carry **two
+constraints**.
+
+1. Simulation file first: `RANDOM` variables for procurement cost and prices
+   (law per variable via the Help button), `SIMULATION_RESULTS` profit
+   statistic (average; optionally a quantile for service guarantee).
+2. Run the simulation once, it creates `Monte_Carlo_Simulation = true`.
+3. Optimisation on the same file: accept coupling; answer simulations per
+   evaluation; on the mean criterion, optionally set minimum simulations
+   and rejection-risk level for the optimised rough-then-fine evaluation
+   (manual magnitudes: ~50 rough → up to 10,000 fine, ×15–60 saving,
+   problem- and risk-dependent).
+4. Criterion `RESULT` = expected profit to maximise; constraints on stock
+   quantities; integer `DATA` parameters for units stocked.
+5. Accept only on a fine evaluation: re-assess the retained configuration
+   with a standalone simulation (Assessment by simulation, §5.1) and report
+   mean plus spread, not the rough estimate that screened candidates.
+
+Exit condition: stock levels with expected-profit mean, a quantile or
+loss-probability guard, and both constraints satisfied at the fine setting.
+
+### Case C: Execution throughput (Petricab production pattern)
+
+When the "project" is a flow of work through stations that break down,
+Annexe B.3 of the Petricab manual models it directly: upstream/downstream
+machine-state places, a buffer store `Magasin_Tampon` with a capacitive
+inhibitor arc (no overproduction), a test (read) arc gating downstream
+assembly on buffer content, deterministic machining cadences plus
+exponential failures/repairs, and counters `Pieces_Produites` /
+`Cout_Indisponibilite` (downtime costed per time unit).
+
+1. Use `Generateur_Metier` or model flux/matrix (§3 of the Petricab skill);
+   transitions on `Lois_Transitions` with cadence laws and guards/actions.
+2. Run Monte Carlo; read `Resultats_MC` (mean markings = queues/bottlenecks,
+   firings = utilisation, costs) and one `Trace_Simulation` life to sanity
+   check blocking/starvation behaviour.
+3. Iterate capacities/cadences manually per evaluation, Petricab evaluates;
+   it does not search. Any outer optimisation loop is a composition via
+   documented Cab Designer interfaces only.
+
+Exit condition: throughput and downtime cost over the stated horizon, with
+the bottleneck place identified from mean markings.
+
+### Case D: Robust scheduling of parallel projects (Runbook 47, Runbook 49, Runbook 85)
+
+Runbook N°47 (robust scheduling) is the fully-worked scheduling pattern, built on
+the CABPLAN tool named there (not documented in the manuals supplied here,
+its screens/exports are TODO / Unverified in source; the Runbook PDF is the
+specification):
+
+1. Three parallel development projects share 7 tasks (preliminary
+   definition → mechanics/electronics/software → mechanical test →
+   integration → qualification test), precedence constraints, resource
+   constraints (development teams and test means by simultaneous-project
+   capacity), per-project durations, daily costs, integration supply costs,
+   maturity gains and a 5 % interest rate.
+2. *Optimisation*: schedule maximising maturity revenue discounted to T0,
+   all constraints respected.
+3. *Simulation*: distributions of completion date and revenue when durations
+   vary (risk analysis bands per task/project, e.g. −10 %/+20 %).
+4. *Coupling*: a schedule robust to those hazards, the Case-A/B machinery
+   applied to dates and revenue.
+
+Runbook N°49 scales this to finances: simulate several projects' calendar-year
+costs (triangular task costs between min/probable/max; uniform delay-scale
+factor; overrun costed with interest), set margins guaranteeing
+non-exceedance of allocated resources in 99 % of cases, then optimise the
+launch decision for new projects under the same calendar resources.
+Runbook N°85 is the portfolio-choice version: choose between company projects to
+maximise expected gains under deterministic, then random, cost and
+personnel constraints, and documents the OCBA coupling that makes such
+optimisation affordable (its example: 50 rough / 2000 fine simulations,
+8.95× faster).
+
+### Pitfalls and abstention
+
+- Case A numbers do not exist in the sources (slide title only), see above.
+- Rough-evaluation winners can be statistical accidents: that is exactly
+  what the risk level trades off (§4). Always fine-assess the winner.
+- Point availability vs mean availability confusion does not arise here, but
+  the analogue does: a mean statistic hides tail risk, quote a quantile or
+  below-threshold probability alongside any mean used for planning.
+
+### Runbooks and examples for reference
+
+- Runbook N°47, Ordonnancement robuste:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2047.pdf
+- Runbook N°49, Programmation multi-projets sous ressources financières calendaires:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2049.pdf
+- Runbook N°85, Optimisation à partir de résultats de simulation:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2085.pdf
+
+### Concept references
+
+Background reading (Wikipedia): [Monte Carlo method](https://en.wikipedia.org/wiki/Monte_Carlo_method), [Genetic algorithm](https://en.wikipedia.org/wiki/Genetic_algorithm), [Scheduling (computing)](https://en.wikipedia.org/wiki/Scheduling_(computing)), [`Robust optimization`](https://en.wikipedia.org/wiki/Robust_optimization).
+
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+
+
+## Planning a solar plant: concentrator design, yield uncertainty and generator reliability
+
+<!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+### Problem and when to use it
+
+You are sizing a solar installation, concentrator geometry, array layout,
+storage/dispatch size, and must defend three numbers: how much energy it
+captures, what it produces in a poor year, and whether defects or failures
+can sink the output. CAB documentation covers all three steps separately:
+
+- CAB Energie (created 2010) develops solar-concentration devices, four
+  patents on thermal and photovoltaic energy, autonomous solar street lamps
+  (tracking the sun around the mast, alleviating winter shortfall and wind
+  load), and lists further systems from solar masts and a **solar power
+  plant** to a **solar field compatible with agricultural production**
+  (CAB Energie pages, fetched 2026-12-22).
+- Practical work **Runbook N°18** optimises the *shape* of a solar concentrator;
+  **Runbook N°66** estimates a solar generator's reliability by Monte Carlo.
+
+Tools: `cab-designer-optimisation`, `cab-designer-simulation`,
+`cab-designer-optimisation-simulation-coupling`, and for the reliability
+step `cab-designer-new-cabtree`/`cab-designer-new-supercab` as the question
+dictates. Start from the [guide index](https://cabopen.github.io/cab-designer-skills/guides/index.html).
+
+### Step 1: Optimise the concentrator geometry (Runbook N°18 pattern)
+
+Runbook 18's concentrator is a reflecting spiral channelling sunlight onto a black
+cylindrical tube carrying heat-transfer fluid; the goal is total capture at
+maximum concentration ratio with no parasitic outward reflection (Runbook 18 p. 1).
+
+1. Express optimality conditions first (which normal/tangent rules hold in
+   each spiral zone, Runbook 18 §§1–2). An Archimedean spiral is shown there to
+   be non-optimal near the tube: do not default to it.
+2. Parametrize the curve (Runbook 18 §3 family in its coefficients `k_i` and tube
+   diameter `d`) and put the coefficients in `DATA` as `Real` variables.
+3. Criterion: maximise the spiral's final radius/opening (`Objective`),
+   under the slope constraint at checked points, expressed as `RESULT`
+   inequality constraints between cells, penalty or barrier handling per
+   the optimisation skill.
+4. Solve with the hybrid GENCAB/[Cab Designer](https://cabinnovation.com/node/391) optimiser. Runbook 18's reported
+   run (80 points) reached `k_1 = 2.49637`, `k_2 = 4.21646`, `k_3 = 0.03027`
+   at `d = 10`, `r_max = 28.3` with εmax ≈ 2E-08, that study's numbers, to
+   be reproduced only with its workbook, not quoted as a design default.
+5. Beyond zone 1, evaluate the spiral point-by-point with the three-point
+   conditions as constraints and solve globally by optimisation (Runbook 18 §5);
+   a marching (Euler) construction cannot define the whole spiral there.
+
+Exit condition: a shape (coefficients + verified slope/capture constraints)
+not merely a best-found number.
+
+### Step 2: Yield under weather uncertainty (simulation, then coupling)
+
+1. In the workbook calculation, express captured energy as a function of
+   geometry (Step 1) and of uncertain inputs you model per site/season,
+   irradiance, cloudiness, soiling, temperature. Declare those as `RANDOM`
+   variables under the documented laws (the operator's calc maps each draw
+   into energy; Cab Designer draws and aggregates).
+2. `SIMULATION_RESULTS`: average annual energy, standard deviation,
+   quantile (e.g. Q90, a poor-year yield), probability of falling below a
+   contracted threshold, with graphs.
+3. If geometry/storage choices must be robust, couple: re-open for
+   optimisation, accept the prompt, optimise the mean with rough-then-fine
+   evaluation or the Q90 directly (coupling skill). Quote simulations per
+   evaluation with every figure.
+
+Exit condition: mean **and** poor-year (quantile/threshold) yield for the
+retained layout, at a stated simulation count.
+
+### Step 3: Defect and failure impact (Runbook N°66 pattern)
+
+Runbook 66 estimates a *non-repairable* generator's reliability by Monte Carlo in
+a spreadsheet: 200 strings × 20 cells, series degradation per shorted cell
+(1 cell → 96 % string power, 2 → 90 %, more → string lost), blocking diodes
+per string, bypass diodes per cell, redundant interconnections. It converts
+a production test finding (8 defective diode interconnections) into a defect
+probability and simulates delivered power over 16,000 runs, finding mean
+0.998 of nominal and `P(power ≤ 95 %) = 0` *for that case*, then discusses
+the project decision (launch unrepaired vs cost/schedule/repair risk).
+
+Apply the pattern to your plant:
+
+1. Model constituents and architecture logic in cells (string lost on any
+   open-circuit cell; conservative short-circuit on bypass-diode loss,
+   Runbook 66's stated conventions, neglect of coupled failures noted there).
+2. Estimate defect probability from test/inspection counts
+   (`p = defects / at-risk interconnections`, as Runbook 66's 8/(200·20·2)).
+3. Simulate delivered power; report the probability of breaching your
+   required fraction of nominal, and record the decision rationale.
+   For repairable plant (inverters, trackers, cleaning crews), switch
+   formalism: New Supercab (rates/markov) or Petricab (queues, spares,
+   repairers) via the [reliability guide](https://cabopen.github.io/cab-designer-skills/guides/assessing-system-reliability.html).
+
+### Agrivoltaics note
+
+"CAB Energie leads" also list a solar field compatible with agricultural
+production. Combined layout (panels + cropping) is a *composed* use case
+here: Step-1/2 variables gain crop-relevant outputs (shading, land share)
+and Step-2 randomness gains rainfall, no combined case is documented in
+the sources, so mark any such study's agronomy model as operator-supplied.
+
+### Pitfalls and abstention
+
+- Runbook 18's coefficients and Runbook 66's 0.998 are study outputs under stated
+  hypotheses (Runbook 66 neglects coupled component/interconnection failures and
+  assumes non-evolving defects per expert statement), never transfer the
+  numbers without the hypotheses.
+- Exact Runbook 18 parametric formula and slope-constraint expressions are
+  garbled in text extraction (equation objects): TODO / Unverified in
+  source, transcribe from the Runbook 18 PDF/workbook (`Zone 1.xls`).
+- Yield laws must come from your site data/model; the documented laws list
+  is the sampling vocabulary, not a solar-resource model.
+
+### Concept references
+
+Background reading (Wikipedia): [Concentrated solar power](https://en.wikipedia.org/wiki/Concentrated_solar_power), [Solar power plant](https://en.wikipedia.org/wiki/Solar_power_plant), [Monte Carlo method](https://en.wikipedia.org/wiki/Monte_Carlo_method).
+
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+
+
+## Planning a wind farm: layout, energy yield and availability
+
+<!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+### Problem and when to use it
+
+You are planning a wind farm: how many turbines, where, which model, what
+spacing, and what maintenance organisation keeps production up. **Honesty
+note first:** no wind-farm case, product or example was found in the CAB
+sources searched (product downloads page, CAB Energie pages, manuals,
+runbook list, 2026-12-22). This guide is therefore a *composed* use
+case, every step uses only documented [Cab Designer](https://cabinnovation.com/node/391)/dependability mechanics applied
+to the operator's own wind model. It claims no CAB wind precedent.
+
+Tools by step: `cab-designer-optimisation` (layout/count search),
+`cab-designer-simulation` + coupling (wind/resource uncertainty),
+`cab-designer-external-interface` (external wake/flow/power-curve codes,
+same pattern as the documented Xfoil/GRIF couplings),
+`cab-designer-new-supercab`/`cab-designer-petricab` (availability and
+maintenance logistics, compare Runbook N°34, *production availability of an oil
+field*, the closest documented analogue: a field of producing units whose
+availability is the question).
+
+### Step 1: Deterministic layout search
+
+1. Your Excel calculation computes annual energy production (AEP) and cost
+   from layout variables: turbine count and positions/spacing, hub height,
+   rotor diameter, turbine model choice. Wake losses and terrain effects
+   live in *your* calculation or an external code (Step 3), Cab Designer
+   optimises the workbook, it supplies no wake model.
+2. `DATA`: counts as `Integer`, spacing/height/diameter as `Real`, turbine
+   model catalogue choice as `Alphanumeric` (documented use: selecting a
+   catalogue entry/database row). Keep decision count within the
+   presentation's "< 100 spreadsheet parameters" envelope only as that
+   slide's claim, the manual states no limit (extraction summary).
+3. `RESULT`/`Objective`: maximise AEP per unit cost, or minimise levelised
+   cost proxy, constrained by land boundary, setback/noise limits, grid
+   connection capacity and budget inequalities (penalty or barrier).
+4. Optimise (GA loops + simplex on real variables; `Reset` vs warm start),
+   then inspect 2D curves of `Objective` vs spacing before freezing layout.
+
+Exit condition: layout + AEP/cost under deterministic resource assumptions,
+with every constraint's margin stated.
+
+### Step 2: Resource uncertainty (simulation, then coupling)
+
+1. Declare wind-speed/resource inputs as `RANDOM` variables under a law the
+   operator selects and justifies from site data (the documented vocabulary
+   includes `Weibull`, the usual wind choice, via the Help button's
+   parameter convention), plus availability/price uncertainties as needed.
+2. Outputs in `SIMULATION_RESULTS`: mean AEP, standard deviation, a poor-year
+   quantile, probability of missing a contracted energy threshold.
+3. If the layout must be robust, couple and optimise the statistic (mean
+   with rough-then-fine, or the quantile directly). As with the drone guide
+   (slide 17), budget: evaluations × simulations per evaluation is the cost
+   driver, state both numbers.
+
+Exit condition: poor-year yield (quantile/threshold probability) for the
+retained layout, not only the mean.
+
+### Step 3: External flow/wake solver (only if you have one)
+
+If wake/terrain CFD lives in an external Windows code, follow the
+documented Xfoil/GRIF patterns exactly: sequential `Write`/`Launch`/
+`LaunchWait`/`Wait`/`Read`/`Calculation` columns (`External_Application = 1`),
+results read back into the criterion cells or `Result_value` if the external
+tool itself Monte-Carlo-simulates. Without such a code, keep wakes in your
+workbook calc (Step 1), do not invent an interface.
+
+### Step 4: Availability and maintenance organisation
+
+1. Repairable architecture with spares/repair crews: Petricab
+   (turbines as units, repairer pool, spare-parts stock and turnaround,
+   the standby-with-stock generator pattern, Annexe B.2) or New Supercab
+   (`=Redondance(...)`/`=RedondanceComplete(m, N, S, ...)` with repairer
+   mode), see the [reliability guide](https://cabopen.github.io/cab-designer-skills/guides/assessing-system-reliability.html).
+2. Static safety case (e.g. loss-of-production event combinations): New
+   Cabtree cut sets and importance factors.
+3. Feed availability back as a derating/constraint in Steps 1–2 if the
+   investment case needs net (not gross) AEP. Literature analogue found:
+   Runbook N°34 treats production availability of an oil field, same shape,
+   different asset.
+
+Exit condition: availability basis (markov vs mean-over-horizon) named,
+availabilities not multiplied into AEP without stating the coupling step.
+
+### Pitfalls and abstention
+
+- Label every wind-specific number/model as operator-supplied: rotor power
+  curves, wake decay, wind distributions and prices are *your* engineering,
+  not Cab Designer content; the suite contributes search, sampling under
+  named laws, coupling and the dependability evaluators.
+- Do not present `E[A]` (Petricab) as point availability, or a mean AEP as a
+  guaranteed yield, pair means with quantiles.
+- Turbine-count decisions interact multiplicatively with cost of compute:
+  each added layout dimension multiplies evaluations × simulations; use
+  coupled rough-then-fine on means and state the screening risk level.
+
+### Concept references
+
+Background reading (Wikipedia): [Wind farm](https://en.wikipedia.org/wiki/Wind_farm), [Weibull distribution](https://en.wikipedia.org/wiki/Weibull_distribution), [Monte Carlo method](https://en.wikipedia.org/wiki/Monte_Carlo_method).
+
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+
+
+## Quantifying uncertainty well: and monitoring health to maintain predictively
+
+<!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+### Problem and when to use it
+
+Two disciplines that decide whether simulation numbers deserve belief:
+(1) estimating rare quantiles/probabilities efficiently and honestly;
+(2) watching degradation in service and intervening before failure
+(predictive maintenance / health monitoring). The runbooks below are the
+documented curriculum; tools are [Cab Designer](https://cabinnovation.com/node/391) simulation/coupling,
+Cabmodel degradation fitting, and the dependability evaluators. Start from the
+[guide index](https://cabopen.github.io/cab-designer-skills/guides/index.html).
+
+### Part 1: Precise Monte Carlo (Runbook 15/17/26/52)
+
+1. **Variance reduction** (Runbook N°15): stratified sampling and importance
+   sampling concentrate effort on the domain of interest, reweighted by
+   total probability, for rare-event probabilities and shorter runs.
+   Runbook 15 benchmarks it on resistance/stress mechanics (mR=16, σR=3 /
+   mC=8, σC=2) and a 3-computer voting system, and for 1-out-of-2 active
+   redundancy (MTTF 1000 h, MTTR 500 h), stating limitations for the general
+   case. The Cab Designer skills document plain Monte Carlo draws; treat
+   variance-reduction schemes as operator-model techniques whose estimator
+   must be documented, the manual does not prescribe a built-in switch:
+   TODO / Unverified in source for any built-in variance-reduction option.
+2. **Quantile estimation** (Runbook N°17): Wilks' method (distribution-free
+   tolerance bounds from order statistics) and bootstrap, for mastering
+   uncertainty on a calculation code's output quantile. Report the sample
+   size logic with the quantile.
+3. **Tails** (Runbook N°26): extreme-value theory models a distribution tail
+   with few observations and estimates exceedance probabilities, for
+   events your Monte Carlo barely samples. Use beside, not instead of,
+   direct simulation; state the fitted tail model.
+4. Runbook N°52 (particles in an encoder) shows Monte Carlo applied to a
+   miscellaneous risk-estimation problem, the generic pattern transfer.
+5. Runbook N°27 (decision under uncertainty) frames constraint handling inside
+   random environments, the coupling guide's home ground (optimise the
+   statistic, keep constraints explicit).
+
+### Part 2: Bayesian and interval estimates (Runbook 14/50/54/67)
+
+1. Runbook N°14 estimates new-equipment reliability minimising test numbers at
+   constant failure rate (exponential) via Bayesian estimation; Runbook N°50
+   exploits field-return durations by Bayesian methods *and states their
+   limits*; Runbook N°54 estimates a confidence interval directly.
+2. Runbook N°67 introduces Bayesian networks for dependability, belief propagation over
+   causal graphs where faults/diagnosis flow both ways. No Bayesian-network
+   feature is documented in the Cab Designer manuals supplied: use Runbook 67 as
+   methodology reference, TODO / Unverified in source for software support.
+3. Frequentist anchor: Cabmodel's Fisher intervals (see
+   [fitting guide](https://cabopen.github.io/cab-designer-skills/guides/fitting-reliability-and-test-data.html) Step 4), quote
+   prior choice explicitly whenever a Bayesian figure appears.
+
+### Part 3: Health monitoring and predictive maintenance (Runbook 28/31/46, Runbook 24)
+
+1. Runbook N°28 frames control of a random process: maintenance of a partially
+   observable system under a monitoring model. Runbook N°46 (satellite-operator
+   health monitoring) extends predictive maintenance to replacement-programme
+   execution. Runbook N°31 applies the Cox proportional-hazards model (cf. Runbook 33's
+   Cox-type FIDES form) to optimise intervention timing from covariates.
+2. Practical loop with Cabmodel: fit degradation trajectories (Gamma/
+   Wiener/inverse-Gaussian/variance-Gamma, §1.2.2 of its manual) → threshold
+   crossing gives residual life (MRE) per unit → schedule interventions by
+   optimising periods under availability/cost constraints (see
+   [maintenance guide](https://cabopen.github.io/cab-designer-skills/guides/optimising-maintenance-and-spares.html)) → refit as
+   monitoring data accrues (online updating is the Runbook 44 objective's
+   "hors ligne / en ligne" distinction).
+3. Runbook N°24 documents the Bertholon four-parameter two-phase ageing model
+   used in railways, a domain model to encode in your workbook/Cabmodel
+   comparison, TODO / Unverified in source for its equations here.
+4. Runbook N°60 (sensitivity test & reliability of pyrotechnic systems, incl. a
+   Bayesian-treatment v2) is the extreme-environment companion: sensitivity
+   testing where each test may destroy the article.
+
+Exit condition: every quoted probability/quantile with its estimator
+(plain/variance-reduced/Wilks/bootstrap/EVT/Bayesian prior), sample basis
+and interval; every maintenance recommendation tied to a fitted degradation
+model and threshold.
+
+### Pitfalls and abstention
+
+- Variance reduction and EVT change the estimator, not the physics: an
+  importance-sampling bias or wrong tail model invalidates the tail number
+  silently, benchmark against analytic results as Runbook 15 does.
+- Bayesian numbers without stated priors are not comparable (Runbook 50's limits).
+- Health-monitoring models fitted offline must be revalidated online
+  (Runbook 44/46); do not extrapolate a degradation law past its observed range
+  without flagging it.
+
+### Runbooks and examples for reference
+
+- Runbook N°14, Estimation Bayésienne:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2014.pdf
+- Runbook N°15, Réduction de variance:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2015.pdf
+- Runbook N°17, Estimation d'un quantile (Wilks, bootstrap):
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2017.pdf
+- Runbook N°24, Modèle de Bertholon et vieillissement 3 phases:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2024.pdf
+- Runbook N°26, Théorie des valeurs extrêmes:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2026.pdf
+- Runbook N°27, Prise de décision dans l'incertain:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2027.pdf
+- Runbook N°28, Maintenance prédictive (health monitoring):
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2028.pdf
+- Runbook N°31, Modèle de Cox et maintenance prédictive:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2031.pdf
+- Runbook N°46, « Health monitoring » chez un opérateur de satellites:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2046.pdf
+- Runbook N°50, Exploitation d'un REX par méthodes bayésiennes:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2050.pdf
+- Runbook N°52, Particules dans un codeur (Monte Carlo):
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2052.pdf
+- Runbook N°54, Estimation d'un intervalle de confiance:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2054.pdf
+- Runbook N°60, Sensibilité et fiabilité des systèmes pyrotechniques:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2060_0.pdf
+- Runbook N°67, Réseaux Bayésiens:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2067.pdf
+
+### Concept references
+
+Background reading (Wikipedia): [Importance sampling](https://en.wikipedia.org/wiki/Importance_sampling), [Stratified sampling](https://en.wikipedia.org/wiki/Stratified_sampling), [Extreme value theory](https://en.wikipedia.org/wiki/Extreme_value_theory), [Bayesian network](https://en.wikipedia.org/wiki/Bayesian_network), [Predictive maintenance](https://en.wikipedia.org/wiki/Predictive_maintenance).
+
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+
+
+## Simulating a constellation: deployment, replenishment and availability
+
+<!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+### Problem and when to use it
+
+You must size a satellite constellation, satellites per launcher, launch
+delays, spares and replenishment, subject to a service-availability target
+over a long mission, across several orbital planes. The sources document two
+routes to the same decision. Choose by where the orbital/Mission simulation
+already lives:
+
+| Route | When | Tool skill |
+| --- | --- | --- |
+| A. External Monte Carlo (GRIF/MOCA-RP style) | The stochastic mission simulation already exists in an external Windows program | `cab-designer-external-interface`, then `cab-designer-optimisation` |
+| B. Native token simulation (Petricab) | No external simulator; you model wear, failures, spares stock and launches as a stochastic Petri net | `cab-designer-petricab` |
+
+### Route A: Drive GRIF/MOCA-RP from Cab Designer
+
+This is the manual's worked example (User Manual EN §5.3, p. 19): deployment
+and renewal of a constellation on **6 orbital planes**, minimising satellite
+consumption while guaranteeing service availability **> 85 %**, with at
+least **21 operational satellites per plane**, mission duration **131,400 h**.
+
+1. Declare the workbook controllable: *Tools → External interfaces* creates
+   `External_Interface = True` so optimisation/simulation can drive it to
+   evaluate solutions (§5.3).
+2. Expose the evaluation result in a parameter named **`Result_value`**
+   (required when the external application performs the Monte Carlo itself,
+   e.g. GRIF/Moca RP, §5.3). Also expose what the optimiser needs as
+   constraints, in the example, `Result_standard_deviation` and an
+   availability percentage cell appear in `RESULT` alongside the criterion.
+3. Build the interface columns (`Write`/`Launch`/`LaunchWait`/`Wait`/`Read`/
+   `Calculation`, numbered order) that refresh the workbook, run the external
+   simulation, and read results into `Result_value`.
+4. Optimise with `DATA` exactly as the example shapes it: integer satellites
+   per Ariane-class launcher, integer per Vega-class launcher, real Vega
+   launch delay; criterion `Min` on `Result_value` (negated consumption);
+   availability constraint (≥ 85 %); penalty/boundary handling per the
+   optimisation skill. The example's extracted table shows ranges
+   22–32 / 1–7 / 1488–10000 and a penalty factor line, treat those numbers
+   as the example's, not as defaults.
+5. Read back: satellites launched, available time, mission duration,
+   availability (example: 0.8576…), and the retained `Init/End` values.
+
+Exit condition: a launcher/delay policy with the external simulator's own
+availability estimate at that policy, and the number of external Monte Carlo
+runs per assessment stated (the example header shows one; copy your run's).
+
+### Route B: Native multi-plane Petri net (Petricab)
+
+Use when the constellation logic, wear-out, spares on orbit, grouped launches
+at a reorder threshold, is modelled directly as tokens (Petricab Manual
+§3 step 1 Example; Annexe B.4):
+
+1. Start from the `Example` constellation (3 places, non-Markovian CUMULD
+   wear, launch logistics) or model one plane: places `Sat_Actifs_Pk`
+   (operational), `Sat_KO_Pk` (failed), `Stock_Orbite_Pk` (spares) per
+   plane `k`; transitions `T_Panne_Sat_Pk` (CUMULD 10-step empirical wear),
+   `T_Tir_Lanceur_Pk` (triangular launch-planning delay), `T_Mise_A_Poste_Pk`
+   (deterministic transfer).
+2. Scale to all planes with the violet `Dupliquer K Plans` button (indexed
+   places/transitions `_P1, _P2, …`, guards regenerated, §3 step 4).
+3. Encode the launch policy twice, as documented: an inhibitor arc on the
+   launch transition plus the predicate guard `M(Stock_Orbite_Pk) < Seuil`
+   (priority 2), so grouped launches fire only below the reorder threshold.
+4. Track counters as global variables (`Nb_Pannes_Total`, `Nb_Tirs_Total`,
+   `Cout_Total`) via transition actions on `Lois_Transitions`.
+5. Run Monte Carlo and read `Resultats_MC`: mean availability `E[A]` over
+   the horizon with confidence interval, expected costs, mean markings and
+   firings, convergence graph. Global criterion (Annexe B.4): **every**
+   plane must simultaneously satisfy its quota, check per-plane markings
+   in `Trace_Simulation`/mean markings, not only the global `E[A]`.
+   Alternatively use `Generateur_Metier` templates and `Générer & Simuler`.
+
+Exit condition: per-plane quota satisfaction and global `E[A]` with its
+confidence interval and replication count, over the stated horizon.
+
+### Pitfalls and abstention
+
+- Route A: external runs are the cost driver. No run-time or sampling
+  guidance for the external Monte Carlo is documented,
+  TODO / Unverified in source; do not fabricate simulation counts.
+- Route B: `E[A]` is mean availability over the whole horizon, **not**
+  availability at instant `t` (Petricab §5.1). Non-exponential delay
+  modulated by token count is a documented approximation (§1.1).
+- Either route: an availability *percentage* from one evaluation is an
+  estimate. State the estimator (external Monte Carlo, Petri `E[A]`) and
+  its basis every time you quote a number like the example's 85 %.
+- Optimising launch policy *inside* Route B (searching thresholds) is a
+  composition: Petricab evaluates; the search loop would be [Cab Designer](https://cabinnovation.com/node/391)
+  optimisation around it, only via the documented external-interface
+  patterns, not by scripting assumptions.
+
+### Concept references
+
+Background reading (Wikipedia): [Monte Carlo method](https://en.wikipedia.org/wiki/Monte_Carlo_method), [Petri net](https://en.wikipedia.org/wiki/Petri_net), [Markov chain](https://en.wikipedia.org/wiki/Markov_chain).
+
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+
+
+## Stochastic Petri nets: timed discrete-event dynamics with Petricab
+
+<!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+### Problem and when to use it
+
+Your system is not a static combination and not a memoryless rate matrix:
+activities run in parallel, resources are shared (one repair crew, a spares
+stock, a buffer), events wait on conditions, and delays are not exponential.
+That is a **stochastic Petri net**, places hold tokens (the marking *is*
+the state), transitions fire after random delays, simulated here by
+Petricab. Background: [Petri net](https://en.wikipedia.org/wiki/Petri_net),
+[Monte Carlo method](https://en.wikipedia.org/wiki/Monte_Carlo_method)
+(Wikipedia). Tool: `cab-designer-petricab`; selection versus Markov chains
+and fault trees is in the
+[reliability guide](https://cabopen.github.io/cab-designer-skills/guides/assessing-system-reliability.html).
+
+### The model (Manual §§1.1–1.2)
+
+- **Marking**: tokens per place at instant t, the full state.
+- **Incidence**: upstream matrix (consumed) and downstream matrix
+  (produced); state equation over firing vectors.
+- **Stochastic modulation**: with `m` tokens upstream of a transition, the
+  drawn delay is divided by `m`, mathematically exact for exponential
+  (parallel components), an operational approximation of the minimum of
+  `m` draws for Weibull/Triangular/CUMULD laws. State which regime your
+  claim lives in.
+- **Arc kinds**: normal (weighted), **inhibitor** (blocks at/above its
+  guard threshold, capacities, quotas), **test/read** (checks marking
+  without consuming, availability conditions).
+- **Extensions**: guards/predicates (`M(Stock_Orbite) < 5`), priorities
+  for conflicts, global variables updated by transition actions
+  (`Cout_Total = Cout_Total + 120`), empirical 10-step CUMULD laws drawn
+  by inverse-CDF interpolation.
+
+Engine: compiled C++ (`PetriEngine.dll`, OpenMP multicore) with automatic
+fallback to a pure-VBA solver if the DLL is absent (§1.3), a slow run is
+not automatically a modelling error.
+
+### Workbook map (Manual §2)
+
+`Variables_Globales` (cost/counter register) · `Lois_Transitions` (law,
+parameters, guard, action, priority per transition) ·
+`Mode_Flux` ⇄ `Mode_Matrice` (arc list ⇄ incidence matrices; synchronise
+explicitly) · `Generateur_Metier` (business templates) · `Resultats_MC`
+(outputs) · `Trace_Simulation` (one-life log) · `Graph_View` (drawing).
+
+### Workflow
+
+1. **Configure**: language FR/EN/ES; `Example` pre-loads either the
+   satellite constellation (CUMULD wear + launch logistics) or the
+   repairable 1/2 system (explicit unticked choice, check which example
+   you actually got), or size a blank matrix.
+2. **Define transitions** on `Lois_Transitions`: law (`EXPONENTIAL`,
+   `WEIBULL`, `DETERMINISTIC`, `NORMAL`, `UNIFORM`, `TRIANGULAR`,
+   `CUMULD`), Param 1–3, guard, action, priority. CUMULD tables are
+   10-step empirical laws defined in the law columns.
+3. **Draw the net** in Flux (markings + arcs incl. INHIBITEUR/TEST) then
+   `Flux -> Matrice`, or edit matrices then `Matrice -> Flux`.
+4. **Scale patterns**: `Dupliquer K Plans` clones a plane/subsystem
+   (`_P1, _P2, …` indexed places, transitions, guards), constellations
+   and parallel lines, or start from a `Generateur_Metier` template and
+   `Générer & Simuler`.
+5. **Read `Resultats_MC`**: mean availability `E[A]` over the horizon
+   (asymptotic/operational, **not** point availability at `t`),
+   confidence intervals at your chosen level, expected cumulative costs
+   and event counters, mean markings/firings (bottlenecks), convergence
+   graph vs replications. Verify behaviour on one `Trace_Simulation`
+   trajectory; `Dessiner` renders `Graph_View` (blue places, grey
+   transitions, red upstream/green downstream/violet inhibitor/dashed-blue
+   test arcs).
+
+Exit condition: `E[A]` + interval + horizon + replication basis, with the
+bottleneck place named from mean markings.
+
+### Documented generator patterns (Annexe B)
+
+1. **k/n with shared repairer pool**, units OK/failed places, repairer
+   tokens as the constraining resource; failure rate modulated by active
+   tokens; availability = marking quota (`Nom_OK ≥ k`).
+2. **Standby with spares stock & TAT loop**, active/standby/stock/failed/
+   in-workshop places; deterministic reconfiguration at priority 2 gated
+   by an inhibitor arc at quota; stock exchange priority 1.
+3. **Production line**, machine states, capacitive inhibitor on the
+   buffer store, test arc gating downstream assembly; deterministic
+   cadences + exponential failures; downtime costed per time unit.
+4. **Multi-plane constellation**, per-plane duplicated places, CUMULD
+   wear, triangular launch delays, double guard (predicate + inhibitor)
+   on grouped launches at the reorder threshold; global availability
+   requires *every* plane at quota simultaneously.
+
+### Pitfalls and abstention
+
+- Quoting `E[A]` as availability at instant `t` (Manual §5.1 forbids the
+  conflation explicitly).
+- Non-exponential token-modulated delays are approximations (§1.1),
+  exponential-exactness does not transfer.
+- Deadlocks/conflicts: inspect guards, inhibitor/test arcs and priorities,
+  then the first incoherent jump in `Trace_Simulation`, before changing laws.
+- Petricab *evaluates*; it does not search. Optimising thresholds/stocks
+  around it is a composition via [Cab Designer](https://cabinnovation.com/node/391) optimisation/external
+  interface (see [Optimising across domains](https://cabopen.github.io/cab-designer-skills/guides/optimising-across-domains.html)).
+
+### Runbooks and examples for reference
+
+- Runbook N°4, Évaluation et optimisation de la capacité d'un moyen de production (MINIPLANT):
+  https://cabinnovation.com/sites/default/files/fichiers/TP%204.pdf
+- Runbook N°6, Étude d'un atelier flexible:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%206_0.pdf
+- Runbook N°16, Stratégie de déploiement d'une constellation de satellites:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2016.pdf
+- Runbook N°32, Génération automatique de modèles de simulation récursive:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2032.pdf
+- Runbook N°34, Exploitation d'une installation pétrolière (ARGENO V.2):
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2034.pdf
+- Runbook N°84, Couplage de Cab Designer avec GRIF:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2084.pdf
+
+### Concept references
+
+Background reading (Wikipedia): [Petri net](https://en.wikipedia.org/wiki/Petri_net), [Monte Carlo method](https://en.wikipedia.org/wiki/Monte_Carlo_method), [Markov chain](https://en.wikipedia.org/wiki/Markov_chain).
+
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+
+
+## Stress-testing a system: accelerated tests, worst cases and extreme events
+
+<!--
+SPDX-License-Identifier: Apache-2.0
+-->
+
+### Problem and when to use it
+
+You want to learn how a system behaves *at its limits*, by accelerating
+ageing, sweeping parameters to their corners, simulating rare extremes, or
+running sensitivity (step-stress) tests on items destroyed by use. No single
+[CAB Designer](https://cabinnovation.com/node/391) feature is named “stress testing” in the sources; this guide
+composes the documented patterns that do exactly that job. Pick the route
+by what you can actually apply to the system:
+
+| What you can do | Route | Tools/skills |
+| --- | --- | --- |
+| Apply aggravated environments (temperature, vibration, humidity…) and measure failures/degradation | 1. Accelerated life testing | Cabmodel; test-design runbooks |
+| Sweep parameters/combinations in the model to find worst cases | 2. Worst-case & sensitivity sweeps | Optimisation, Assessment/Curve, DOE |
+| Simulate extremes that are too rare/expensive to wait for | 3. Rare-event & tail estimation | Simulation, coupling |
+| Test items that are destroyed by functioning (single-shot) | 4. Sensitivity testing | Optimisation (D-optimal design) |
+| Enumerate stressors and degraded modes systematically | 5. Scenario stress via dependability models | Failcab guide words; Petricab/Supercab scenarios |
+
+Start from the [guide index](https://cabopen.github.io/cab-designer-skills/guides/index.html); fitting machinery is detailed in
+[Fitting reliability and test data](https://cabopen.github.io/cab-designer-skills/guides/fitting-reliability-and-test-data.html).
+
+### Route 1: Accelerated life/stress testing (ALT)
+
+Principle (Cabmodel manual §1.1): run controlled, aggravated conditions so
+failure mechanisms appear sooner, then convert observed durations to
+reference-use conditions through physical acceleration laws (Arrhenius,
+Norris-Landzberg, Peck, Basquin, Eyring, Coffin-Manson, Cabmodel §1.3;
+FIDES Cox form in Runbook 33). Runbook N°21 teaches the Standard Accelerated Life
+(SVA) model against the Cox model (Runbook 19/Runbook 33 family) on a 70 °C test of
+21 items (18 failures, 3 suspensions in its worked data).
+
+1. Choose stress covariates from the failure physics (Runbook 53's example: a
+   mechatronic measuring equipment degrading to a 20 000 tolerance level,
+   driven by temperature and vibration; nominal 20 °C / 2 Grms, qualified
+   to 90 °C / 12 Grms, those are *its* numbers, not limits to copy).
+2. *Plan* the test before running it: Runbook N°64 optimises accelerated-test
+   planning (temperature + fatigue) by D-optimality, reliability as a
+   2-parameter Weibull each coupled to Arrhenius (temperature) and Basquin
+   (vibration), improving result precision or cutting test count; the
+   “Caboum” method is the Runbook's planning approach. Runbook N°53 builds the
+   accelerated plan for degradation-measured equipment specifically.
+3. Run the campaign lean: Runbook N°71 implements and optimises an accelerated
+   reliability campaign (cost reduction for electronics presumed not
+   wear-dominated; its framing is a mission-capability demonstration, not
+   a success-probability evaluation, read it before quoting one).
+   Runbook N°82 optimises the sizing of a reliability test itself.
+4. Fit with Cabmodel (`Fitting` branch): exact/censored durations
+   (right/left/interval), degradation trajectories where measured;
+   read AIC/BIC, B10/B50/MTTF at reference conditions, Fisher intervals.
+   Runbook N°39 examines an apparent contradiction in acceleration factors for
+   normal/lognormal laws, verify factor definitions before extrapolating.
+
+Exit condition: a law *at use conditions*, with acceleration laws named,
+stresses actually applied recorded, and intervals, plus the test plan
+(D-optimality basis) that produced the data.
+
+### Route 2: Worst-case and sensitivity sweeps in the model
+
+1. Runbook N°10 (worst-case analysis of a magnetoresistive sensor) is the
+   template: establish the output function over the parameter ranges and
+   bound the precision in the worst corner before optimising anything.
+2. In Cab Designer: use *Assessment* for single configurations and
+   *2D/3D Curve* for the performance function vs one/two real/integer
+   parameters (optimisation skill area §5.1–5.2); use DOE planning
+   (Runbook 61/62, D-optimal designs) to place sweep points economically.
+3. For schedules/plans, Runbook N°47's pattern makes robustness explicit:
+   deterministic optimum first, then simulate duration bands
+   (−10 %/+20 % style, per project risk analysis), then couple to find a
+   schedule robust to those hazards.
+
+### Route 3: Rare and extreme events in simulation
+
+1. Declare the stressed/rare quantities as `SIMULATION_RESULTS` outputs:
+   probability below/above a threshold, extreme quantile. Plain Monte
+   Carlo (simulation skill) is the baseline estimator.
+2. When the event is rare, Runbook N°15's variance reduction (stratified and
+   importance sampling, concentrating draws where the action is,
+   reweighted) tightens intervals and shortens runs; it benchmarks the
+   techniques against analytic results (resistance/stress, voting
+   reliability, 1-out-of-2 availability) and states limitations.
+3. For tails beyond your sample, Runbook N°26 (extreme-value theory) models the
+   tail from scarce observations; Runbook N°17 (Wilks, bootstrap) bounds output
+   quantiles distribution-free. State estimator and sample basis with
+   every extreme figure.
+4. To *design against* the extreme, couple optimisation to the quantile or
+   threshold-exceedance statistic directly (coupling skill).
+
+### Route 4: Sensitivity (step-stress) testing of one-shot items
+
+Runbook N°60 treats pyrotechnic (single-shot, destroyed on use) systems:
+estimate the reliability-law parameters (threshold location/spread) from
+sensitivity tests, improving Neyer's D-optimal method with a global
+optimisation tool. The transferable pattern: encode stimulus levels as
+decision variables, criterion = D-optimality/information of the planned
+test series, optimise the sequence of levels with Cab Designer
+optimisation, then fit the response law (Cabmodel branch as appropriate).
+A Bayesian-treatment version of Runbook 60 also exists (linked below).
+
+### Route 5: Stress scenarios at system level
+
+1. Enumerate stressors with New Failcab's guided APR (5 guide words,
+   notably degraded functioning and *sensitivity to the environment*):
+   the worksheet question “is the system vulnerable to gel, vibration,
+   humidity, lightning…?” becomes your scenario list.
+2. Replay each scenario in the dynamic model: Petricab (loss of repairer,
+   spares depletion, buffer saturation, token/guard scenarios) or
+   Supercab (degraded rates, standby disabled). Compare mean availability
+   and cost counters vs the unstressed baseline; keep point-in-time vs
+   horizon-mean availability straight (see the reliability guide).
+
+### Pitfalls and abstention
+
+- Acceleration only helps while the *same* mechanism dominates: extreme
+  stress that introduces new physics invalidates extrapolation, the
+  fitted law's validity range is the tested range (Runbook 21/39 cautions).
+- Variance-reduction and EVT numbers are only as good as their estimator
+  assumptions; benchmark against analytic/plain-Monte Carlo where possible
+  (Runbook 15's own method).
+- “Worst case” from a 2D curve is conditional on everything else held
+  fixed, say so; multi-parameter corners need DOE/coupling, not sweeps.
+- Exact Runbook 60 Neyer/Caboum formulations and Runbook 82 sizing rules are in the
+  PDFs; this guide cites their objectives/methods, not reconstructed
+  formulae (TODO / Unverified in source for the formulae themselves).
+
+### Runbooks and examples for reference
+
+- Runbook N°10, Analyse pire cas d'un capteur magnétique:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2010_0.pdf
+- Runbook N°15, Réduction de variance:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2015.pdf
+- Runbook N°17, Estimation d'un quantile (Wilks, bootstrap):
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2017.pdf
+- Runbook N°21, Les essais accélérés:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2021.pdf
+- Runbook N°26, Théorie des valeurs extrêmes:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2026.pdf
+- Runbook N°47, Ordonnancement robuste:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2047.pdf
+- Runbook N°53, Plan d'essai accéléré sous dégradation:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2053.pdf
+- Runbook N°60, Sensibilité et fiabilité des systèmes pyrotechniques:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2060_0.pdf
+  (Bayesian v2: https://cabinnovation.com/sites/default/files/fichiers/TP%2060%20V2.pdf)
+- Runbook N°64, Planification optimale d'essais accélérés (usure):
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2064.pdf
+- Runbook N°71, Campagne d'essais accélérés de fiabilité:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2071.pdf
+- Runbook N°82, Optimisation du dimensionnement d'un essai de fiabilité:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2082_0.pdf
+
+### Concept references
+
+Background reading (Wikipedia): [Accelerated life testing](https://en.wikipedia.org/wiki/Accelerated_life_testing), [Sensitivity analysis](https://en.wikipedia.org/wiki/Sensitivity_analysis), [Extreme value theory](https://en.wikipedia.org/wiki/Extreme_value_theory), [Importance sampling](https://en.wikipedia.org/wiki/Importance_sampling).
+
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
