@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CAB Designer Suite: use cases and how-tos</title>
+  <meta name="description" content="CAB Designer Suite: use cases and how-tos — CAB Designer Skills.">
+  <style>
+    body{font:1.1rem/1.6 system-ui,sans-serif;max-width:76ch;margin:2rem auto;padding:0 1rem}
+    a{color:#075985}pre{overflow:auto;background:#f3f4f6;padding:1rem}code{overflow-wrap:anywhere}
+    nav{border-bottom:1px solid #ccc;padding-bottom:1rem}li{margin:.4rem 0}
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "CAB Designer Suite: use cases and how-tos", "description": "CAB Designer Suite: use cases and how-tos \u2014 CAB Designer Skills.", "url": "https://cabopen.github.io/cab-designer-skills/guides/index.html"}</script>
+</head>
+<body>
+  <nav><a href="../index.html">Overview</a></nav>
+  <main><!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+<h1>CAB Designer Suite: use cases and how-tos</h1>
+<p>These task guides explain, for a concrete design case, <strong>which <a href="https://cabinnovation.com/node/391">CAB Designer</a>
+tool to use and what to do</strong>, step by step. They sit above the skills: a
+guide picks and sequences the tools; the linked <code>scope: tool</code> skill in
+<code>.agents/skills/</code> is the executable reference for each tool's menus, tables and
+defined names, and grounding rules live in <code>AGENTS.md</code>.</p>
+<p>Every behaviour below is grounded in the manuals and downloads page listed
+in <code>the CAB Innovation product and downloads pages</code>. Where a case is composed from separately documented
+patterns, the guide says so; where the sources give only a slide-level claim,
+the guide says that too instead of inventing detail.</p>
+<h2>Choose a guide by your design case</h2>
+<table>
+<thead>
+<tr>
+<th>Your case</th>
+<th>Start here</th>
+<th>Tools used</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Design an aircraft/drone: shape a profile, search dimensions for range or performance</td>
+<td><a href="designing-a-drone.html">Designing a drone</a></td>
+<td>Optimisation, Monte Carlo simulation, coupling, external interface (Xfoil pattern)</td>
+</tr>
+<tr>
+<td>Simulate a satellite constellation: deployment, replenishment, availability over a mission</td>
+<td><a href="simulating-a-constellation.html">Simulating a constellation</a></td>
+<td>External interface to GRIF/MOCA-RP (<code>Result_value</code>), or Petricab multi-plane generator</td>
+</tr>
+<tr>
+<td>Plan a project/test campaign: choose test sequences, or plan stocks and execution under uncertainty</td>
+<td><a href="planning-a-project.html">Planning a project and its tests</a></td>
+<td>Simulation, optimisation–simulation coupling, Petricab production-line pattern</td>
+</tr>
+<tr>
+<td>Assess a system's reliability/safety: failure combinations, repairable architectures, dynamic logistics</td>
+<td><a href="assessing-system-reliability.html">Assessing system reliability</a></td>
+<td>New Cabtree, New Supercab, Petricab, New Failcab, selection guide</td>
+</tr>
+<tr>
+<td>Plan a solar plant: concentrator shape, poor-year yield, defect impact on output</td>
+<td><a href="planning-a-solar-plant.html">Planning a solar plant</a></td>
+<td>Optimisation (Runbook 18 pattern), simulation/coupling, reliability (Runbook 66 pattern)</td>
+</tr>
+<tr>
+<td>Plan a wind farm: turbine count/layout, poor-year yield, maintenance availability</td>
+<td><a href="planning-a-wind-farm.html">Planning a wind farm</a></td>
+<td>Optimisation, simulation/coupling, external solver pattern, Supercab/Petricab availability</td>
+</tr>
+<tr>
+<td>Plan next year's market garden: crop areas under random yields/prices, land and water constraints</td>
+<td><a href="planning-a-market-garden.html">Planning a market garden</a></td>
+<td>Simulation + optimisation coupling (manual §4 stock-plan pattern applied to crops)</td>
+</tr>
+<tr>
+<td>Optimise maintenance, spares and replacement over a system's life</td>
+<td><a href="optimising-maintenance-and-spares.html">Optimising maintenance and spares</a></td>
+<td>New Supercab policies, Petricab logistics, optimisation (Runbook 5/7/9/13/22/25/37/55/69/72)</td>
+</tr>
+<tr>
+<td>Fit reliability laws to test/field data; design accelerated tests</td>
+<td><a href="fitting-reliability-and-test-data.html">Fitting reliability and test data</a></td>
+<td>Cabmodel MLE/acceleration/Fisher; FIDES Runbook 33, Weibull Runbook 20, test design Runbook 64/71/82</td>
+</tr>
+<tr>
+<td>Optimise shapes, trajectories and experiment plans (DOE)</td>
+<td><a href="designing-shapes-and-experiments.html">Designing shapes and experiments</a></td>
+<td>Cab Designer optimisation (Runbook 73 drone, Runbook 81 wing, Runbook 61/62 DOE)</td>
+</tr>
+<tr>
+<td>Evaluate production capacity and networked services; compare analytic vs simulation</td>
+<td><a href="evaluating-production-and-network-systems.html">Evaluating production and network systems</a></td>
+<td>Petricab/Supercab/Cabtree method selection (Runbook 1/2/4/6/11/34/48)</td>
+</tr>
+<tr>
+<td>Estimate rare quantiles honestly; health monitoring and predictive maintenance</td>
+<td><a href="quantifying-uncertainty-and-health-monitoring.html">Quantifying uncertainty and health monitoring</a></td>
+<td>Simulation estimators (Runbook 15/17/26), Bayesian (Runbook 14/50/67), degradation monitoring (Runbook 28/31/46)</td>
+</tr>
+<tr>
+<td>Stress-test a system: accelerated ageing, worst cases, rare extremes, sensitivity tests</td>
+<td><a href="stress-testing-a-system.html">Stress-testing a system</a></td>
+<td>Cabmodel ALT (Runbook 21/53/64/71/82), worst-case sweeps (Runbook 10), rare events (Runbook 15/17/26), sensitivity testing (Runbook 60)</td>
+</tr>
+<tr>
+<td>Optimise across domains: chain discipline solvers (aero, propulsion, availability, cost) under one optimiser</td>
+<td><a href="optimising-across-domains.html">Optimising across domains (MDO)</a></td>
+<td>External interface sequential chaining (NT-CAB-EXT-2026-006: Qprop, XFOIL+AVL, GRIF, Hector)</td>
+</tr>
+<tr>
+<td>Design the experiment plan itself: mixture/D-optimal designs, sensitivity sequences</td>
+<td><a href="designing-experiment-plans.html">Designing experiment plans (DOE)</a></td>
+<td>DOE skill (Runbook 61/62/65/60/64: Fisher-determinant criterion, response surfaces)</td>
+</tr>
+<tr>
+<td>FMECA/FMEA worksheet: component failure modes, effects, criticality/IPR, actions</td>
+<td><a href="fmeca-fmea-analysis.html">FMECA / FMEA analysis</a></td>
+<td>New Failcab (CEI 812 / MIL-STD-1629A / Automobile formats, Fault database enrichment; Runbook 42/Runbook 3)</td>
+</tr>
+<tr>
+<td>Degradation and wear: trajectory processes, residual life, battery-like ageing</td>
+<td><a href="modelling-degradation-and-wear.html">Modelling degradation and wear</a></td>
+<td>Cabmodel degradation branch (Gamma/Wiener/IG/VG, threshold→reliability/MRE; Runbook 44/45/51/53, Bertholon Runbook 24)</td>
+</tr>
+<tr>
+<td>Fault Tree Analysis: Top Event probability, minimal cut sets, importance factors</td>
+<td><a href="fault-tree-analysis.html">Fault Tree Analysis</a></td>
+<td>New Cabtree (CEI 61025 gates, MOCUS cut sets, Birnbaum/Fussell-Vesely; Runbook 1/2/48 cross-checks)</td>
+</tr>
+<tr>
+<td>Markov processes: repairable-system state models, availability over time</td>
+<td><a href="markov-processes.html">Markov processes</a></td>
+<td>New Supercab (direct/Boolean/Architecture routes; Runbook 30 state grouping, Runbook 68 switching discipline, Runbook 40 EN 61508)</td>
+</tr>
+<tr>
+<td>Dependability study overall: identify modes, choose method, cross-check, act</td>
+<td><a href="dependability-engineering.html">Dependability engineering</a></td>
+<td>Umbrella router skill (FMECA → FTA/Markov/Petri/simulation/fitting; Runbook 1/2/48 cross-method discipline)</td>
+</tr>
+<tr>
+<td>Stochastic Petri nets: timed discrete-event dynamics, queues, resources, spares logistics</td>
+<td><a href="stochastic-petri-nets.html">Stochastic Petri nets</a></td>
+<td>Petricab (marking/incidence, guards &amp; priorities, business generators; Runbook 4/6/32/34/84)</td>
+</tr>
+<tr>
+<td>Monte Carlo simulation: output distributions, quantiles, rare-event estimation</td>
+<td><a href="monte-carlo-simulation.html">Monte Carlo simulation</a></td>
+<td>Cab Designer simulation (RANDOM/SIMULATION_RESULTS; Runbook 15 variance reduction, Runbook 17 Wilks, Runbook 26 extremes, Runbook 85 coupling cost)</td>
+</tr>
+</tbody>
+</table>
+<p>For the full machine-readable routing table (including when <em>not</em> to use a
+tool), see <code>TOOL-ROUTING.md</code> in the repository. For fitting reliability
+laws from test data before any of the above, see the <code>cab-designer-cabmodel</code>
+skill.</p>
+<h2>Concept references</h2>
+<p>Background reading (Wikipedia): <a href="https://en.wikipedia.org/wiki/Monte_Carlo_method">Monte Carlo method</a>, <a href="https://en.wikipedia.org/wiki/Genetic_algorithm">Genetic algorithm</a>, <a href="https://en.wikipedia.org/wiki/Multidisciplinary_design_optimization"><code>Multidisciplinary design optimization</code></a>.</p>
+<p>CAB tools pages: <a href="https://www.cabinnovation.com/ingenierie/outils">Engineering tools</a>, <a href="https://cabinnovation.com/logiciels/telechargement_logiciels.html">Software downloads</a>, <a href="https://www.cabinnovation.com/shop/">CAB Innovation shop</a>.</p></main>
+</body>
+</html>

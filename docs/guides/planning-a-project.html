@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Planning a project and its tests: sequences, stocks and execution under uncertainty</title>
+  <meta name="description" content="Planning a project and its tests: sequences, stocks and execution under uncertainty — CAB Designer Skills.">
+  <style>
+    body{font:1.1rem/1.6 system-ui,sans-serif;max-width:76ch;margin:2rem auto;padding:0 1rem}
+    a{color:#075985}pre{overflow:auto;background:#f3f4f6;padding:1rem}code{overflow-wrap:anywhere}
+    nav{border-bottom:1px solid #ccc;padding-bottom:1rem}li{margin:.4rem 0}
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "Planning a project and its tests: sequences, stocks and execution under uncertainty", "description": "Planning a project and its tests: sequences, stocks and execution under uncertainty \u2014 CAB Designer Skills.", "url": "https://cabopen.github.io/cab-designer-skills/guides/planning-a-project.html"}</script>
+</head>
+<body>
+  <nav><a href="../index.html">Overview</a></nav>
+  <main><!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+<h1>Planning a project and its tests: sequences, stocks and execution under uncertainty</h1>
+<h2>Problem and when to use it</h2>
+<p>"Plan a project" splits into three different <a href="https://cabinnovation.com/node/391">CAB Designer</a> cases. Pick yours
+first, using the wrong one is the common failure:</p>
+<table>
+<thead>
+<tr>
+<th>Interpretation</th>
+<th>Documented basis</th>
+<th>Tools</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A. Optimise the <em>test plan</em>: choose test sequences using simulated outcomes</td>
+<td>Presentation V.2, slide 19 ("Plan <code>optimization</code> from test sequence simulations" / "Test plan (<code>optimization</code>/<code>simulation</code>)")</td>
+<td>Simulation + optimisation coupling</td>
+</tr>
+<tr>
+<td>B. Plan <em>stocks/spares</em> under random costs and prices</td>
+<td>User Manual EN §4 worked example (pp. 15–16)</td>
+<td>Simulation + coupling</td>
+</tr>
+<tr>
+<td>C. Simulate <em>project execution</em>: tasks, buffers, breakdowns, throughput over time</td>
+<td>Petricab production-line generator (Manual FR Annexe B.3)</td>
+<td>Petricab</td>
+</tr>
+</tbody>
+</table>
+<h2>Case A: Test-plan optimisation (read the limits first)</h2>
+<p>The presentation lists this as an application example (slide 19) but the
+extracted slide text contains no variables, sequence encoding or budgets.
+What <em>is</em> documented is the general machinery such a study must use:</p>
+<ol>
+<li>Build the workbook calculation of a test sequence's outcome, with
+   sequence choices as <code>DATA</code> parameters (scope: <code>cab-designer-optimisation</code>
+ , binary/integer/alphanumeric types suit inclusion and ordering choices;
+   permutation/arrangement types exist for orderings, §2.2).</li>
+<li>Where test outcomes are stochastic, declare the uncertain inputs in
+   <code>RANDOM</code> and the sequence's resulting statistic in <code>SIMULATION_RESULTS</code>
+   (mean, quantile, below-threshold probability), <code>cab-designer-simulation</code>.</li>
+<li>Couple: re-open the simulated file for optimisation, accept the coupling
+   prompt (<code>Monte_Carlo_Simulation = true</code>), and optimise the statistic
+   directly, rough-then-fine on a mean if applicable
+   (<code>cab-designer-optimisation-simulation-coupling</code>).</li>
+</ol>
+<p>TODO / Unverified in source: every case-A-specific element (what the
+sequence variables were, the criterion, constraints and any reported gain)
+, slide 19 is a title-level claim. Confirm the study definition with the
+project owner before presenting numbers; do not back-fill them.</p>
+<h2>Case B: Stock/spares planning under uncertainty (fully documented)</h2>
+<p>The manual's coupling example (§4, pp. 15–16) is a planning problem: choose
+quantities of <strong>three product types</strong> to stock, minimising cost / maximising
+<strong>expected profit</strong>, while procurement cost and selling prices are random
+variables under different laws, and stock quantities carry <strong>two
+constraints</strong>.</p>
+<ol>
+<li>Simulation file first: <code>RANDOM</code> variables for procurement cost and prices
+   (law per variable via the Help button), <code>SIMULATION_RESULTS</code> profit
+   statistic (average; optionally a quantile for service guarantee).</li>
+<li>Run the simulation once, it creates <code>Monte_Carlo_Simulation = true</code>.</li>
+<li>Optimisation on the same file: accept coupling; answer simulations per
+   evaluation; on the mean criterion, optionally set minimum simulations
+   and rejection-risk level for the optimised rough-then-fine evaluation
+   (manual magnitudes: ~50 rough → up to 10,000 fine, ×15–60 saving,
+   problem- and risk-dependent).</li>
+<li>Criterion <code>RESULT</code> = expected profit to maximise; constraints on stock
+   quantities; integer <code>DATA</code> parameters for units stocked.</li>
+<li>Accept only on a fine evaluation: re-assess the retained configuration
+   with a standalone simulation (Assessment by simulation, §5.1) and report
+   mean plus spread, not the rough estimate that screened candidates.</li>
+</ol>
+<p>Exit condition: stock levels with expected-profit mean, a quantile or
+loss-probability guard, and both constraints satisfied at the fine setting.</p>
+<h2>Case C: Execution throughput (Petricab production pattern)</h2>
+<p>When the "project" is a flow of work through stations that break down,
+Annexe B.3 of the Petricab manual models it directly: upstream/downstream
+machine-state places, a buffer store <code>Magasin_Tampon</code> with a capacitive
+inhibitor arc (no overproduction), a test (read) arc gating downstream
+assembly on buffer content, deterministic machining cadences plus
+exponential failures/repairs, and counters <code>Pieces_Produites</code> /
+<code>Cout_Indisponibilite</code> (downtime costed per time unit).</p>
+<ol>
+<li>Use <code>Generateur_Metier</code> or model flux/matrix (§3 of the Petricab skill);
+   transitions on <code>Lois_Transitions</code> with cadence laws and guards/actions.</li>
+<li>Run Monte Carlo; read <code>Resultats_MC</code> (mean markings = queues/bottlenecks,
+   firings = utilisation, costs) and one <code>Trace_Simulation</code> life to sanity
+   check blocking/starvation behaviour.</li>
+<li>Iterate capacities/cadences manually per evaluation, Petricab evaluates;
+   it does not search. Any outer optimisation loop is a composition via
+   documented Cab Designer interfaces only.</li>
+</ol>
+<p>Exit condition: throughput and downtime cost over the stated horizon, with
+the bottleneck place identified from mean markings.</p>
+<h2>Case D: Robust scheduling of parallel projects (Runbook 47, Runbook 49, Runbook 85)</h2>
+<p>Runbook 47 (robust scheduling) is the fully-worked scheduling pattern, built on
+the CABPLAN tool named there (not documented in the manuals supplied here,
+its screens/exports are TODO / Unverified in source; the Runbook PDF is the
+specification):</p>
+<ol>
+<li>Three parallel development projects share 7 tasks (preliminary
+   definition → mechanics/electronics/software → mechanical test →
+   integration → qualification test), precedence constraints, resource
+   constraints (development teams and test means by simultaneous-project
+   capacity), per-project durations, daily costs, integration supply costs,
+   maturity gains and a 5 % interest rate.</li>
+<li><em>Optimisation</em>: schedule maximising maturity revenue discounted to T0,
+   all constraints respected.</li>
+<li><em>Simulation</em>: distributions of completion date and revenue when durations
+   vary (risk analysis bands per task/project, e.g. −10 %/+20 %).</li>
+<li><em>Coupling</em>: a schedule robust to those hazards, the Case-A/B machinery
+   applied to dates and revenue.</li>
+</ol>
+<p>Runbook 49 scales this to finances: simulate several projects' calendar-year
+costs (triangular task costs between min/probable/max; uniform delay-scale
+factor; overrun costed with interest), set margins guaranteeing
+non-exceedance of allocated resources in 99 % of cases, then optimise the
+launch decision for new projects under the same calendar resources.
+Runbook 85 is the portfolio-choice version: choose between company projects to
+maximise expected gains under deterministic, then random, cost and
+personnel constraints, and documents the OCBA coupling that makes such
+optimisation affordable (its example: 50 rough / 2000 fine simulations,
+8.95× faster).</p>
+<h2>Pitfalls and abstention</h2>
+<ul>
+<li>Case A numbers do not exist in the sources (slide title only), see above.</li>
+<li>Rough-evaluation winners can be statistical accidents: that is exactly
+  what the risk level trades off (§4). Always fine-assess the winner.</li>
+<li>Point availability vs mean availability confusion does not arise here, but
+  the analogue does: a mean statistic hides tail risk, quote a quantile or
+  below-threshold probability alongside any mean used for planning.</li>
+</ul>
+<h2>Runbooks and examples for reference</h2>
+<ul>
+<li>Runbook 47, Ordonnancement robuste [Robust scheduling]:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2047.pdf</li>
+<li>Runbook 49, Programmation multi-projets sous ressources financières calendaires [Multi-project scheduling under calendar financial resources]:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2049.pdf</li>
+<li>Runbook 85, Optimisation à partir de résultats de simulation [Optimisation from simulation results]:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2085.pdf</li>
+</ul>
+<h2>Concept references</h2>
+<p>Background reading (Wikipedia): <a href="https://en.wikipedia.org/wiki/Monte_Carlo_method">Monte Carlo method</a>, <a href="https://en.wikipedia.org/wiki/Genetic_algorithm">Genetic algorithm</a>, <a href="https://en.wikipedia.org/wiki/Scheduling_(computing)">Scheduling (computing)</a>, <a href="https://en.wikipedia.org/wiki/Robust_optimization"><code>Robust optimization</code></a>.</p>
+<p>CAB tools pages: <a href="https://www.cabinnovation.com/ingenierie/outils">Engineering tools</a>, <a href="https://cabinnovation.com/logiciels/telechargement_logiciels.html">Software downloads</a>, <a href="https://www.cabinnovation.com/shop/">CAB Innovation shop</a>.</p></main>
+</body>
+</html>

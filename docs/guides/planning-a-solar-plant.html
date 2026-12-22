@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Planning a solar plant: concentrator design, yield uncertainty and generator reliability</title>
+  <meta name="description" content="Planning a solar plant: concentrator design, yield uncertainty and generator reliability — CAB Designer Skills.">
+  <style>
+    body{font:1.1rem/1.6 system-ui,sans-serif;max-width:76ch;margin:2rem auto;padding:0 1rem}
+    a{color:#075985}pre{overflow:auto;background:#f3f4f6;padding:1rem}code{overflow-wrap:anywhere}
+    nav{border-bottom:1px solid #ccc;padding-bottom:1rem}li{margin:.4rem 0}
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "Planning a solar plant: concentrator design, yield uncertainty and generator reliability", "description": "Planning a solar plant: concentrator design, yield uncertainty and generator reliability \u2014 CAB Designer Skills.", "url": "https://cabopen.github.io/cab-designer-skills/guides/planning-a-solar-plant.html"}</script>
+</head>
+<body>
+  <nav><a href="../index.html">Overview</a></nav>
+  <main><!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+<h1>Planning a solar plant: concentrator design, yield uncertainty and generator reliability</h1>
+<h2>Problem and when to use it</h2>
+<p>You are sizing a solar installation, concentrator geometry, array layout,
+storage/dispatch size, and must defend three numbers: how much energy it
+captures, what it produces in a poor year, and whether defects or failures
+can sink the output. CAB documentation covers all three steps separately:</p>
+<ul>
+<li>CAB Energie (created 2010) develops solar-concentration devices, four
+  patents on thermal and photovoltaic energy, autonomous solar street lamps
+  (tracking the sun around the mast, alleviating winter shortfall and wind
+  load), and lists further systems from solar masts and a <strong>solar power
+  plant</strong> to a <strong>solar field compatible with agricultural production</strong>
+  (CAB Energie pages, fetched 2026-12-22).</li>
+<li>Practical work <strong>Runbook 18</strong> optimises the <em>shape</em> of a solar concentrator;
+  <strong>Runbook 66</strong> estimates a solar generator's reliability by Monte Carlo.</li>
+</ul>
+<p>Tools: <code>cab-designer-optimisation</code>, <code>cab-designer-simulation</code>,
+<code>cab-designer-optimisation-simulation-coupling</code>, and for the reliability
+step <code>cab-designer-new-cabtree</code>/<code>cab-designer-new-supercab</code> as the question
+dictates. Start from the <a href="index.html">guide index</a>.</p>
+<h2>Step 1: Optimise the concentrator geometry (Runbook 18 pattern)</h2>
+<p>Runbook 18's concentrator is a reflecting spiral channelling sunlight onto a black
+cylindrical tube carrying heat-transfer fluid; the goal is total capture at
+maximum concentration ratio with no parasitic outward reflection (Runbook 18 p. 1).</p>
+<ol>
+<li>Express optimality conditions first (which normal/tangent rules hold in
+   each spiral zone, Runbook 18 §§1–2). An Archimedean spiral is shown there to
+   be non-optimal near the tube: do not default to it.</li>
+<li>Parametrize the curve (Runbook 18 §3 family in its coefficients <code>k_i</code> and tube
+   diameter <code>d</code>) and put the coefficients in <code>DATA</code> as <code>Real</code> variables.</li>
+<li>Criterion: maximise the spiral's final radius/opening (<code>Objective</code>),
+   under the slope constraint at checked points, expressed as <code>RESULT</code>
+   inequality constraints between cells, penalty or barrier handling per
+   the optimisation skill.</li>
+<li>Solve with the hybrid GENCAB/<a href="https://cabinnovation.com/node/391">Cab Designer</a> optimiser. Runbook 18's reported
+   run (80 points) reached <code>k_1 = 2.49637</code>, <code>k_2 = 4.21646</code>, <code>k_3 = 0.03027</code>
+   at <code>d = 10</code>, <code>r_max = 28.3</code> with εmax ≈ 2E-08, that study's numbers, to
+   be reproduced only with its workbook, not quoted as a design default.</li>
+<li>Beyond zone 1, evaluate the spiral point-by-point with the three-point
+   conditions as constraints and solve globally by optimisation (Runbook 18 §5);
+   a marching (Euler) construction cannot define the whole spiral there.</li>
+</ol>
+<p>Exit condition: a shape (coefficients + verified slope/capture constraints)
+not merely a best-found number.</p>
+<h2>Step 2: Yield under weather uncertainty (simulation, then coupling)</h2>
+<ol>
+<li>In the workbook calculation, express captured energy as a function of
+   geometry (Step 1) and of uncertain inputs you model per site/season,
+   irradiance, cloudiness, soiling, temperature. Declare those as <code>RANDOM</code>
+   variables under the documented laws (the operator's calc maps each draw
+   into energy; Cab Designer draws and aggregates).</li>
+<li><code>SIMULATION_RESULTS</code>: average annual energy, standard deviation,
+   quantile (e.g. Q90, a poor-year yield), probability of falling below a
+   contracted threshold, with graphs.</li>
+<li>If geometry/storage choices must be robust, couple: re-open for
+   optimisation, accept the prompt, optimise the mean with rough-then-fine
+   evaluation or the Q90 directly (coupling skill). Quote simulations per
+   evaluation with every figure.</li>
+</ol>
+<p>Exit condition: mean <strong>and</strong> poor-year (quantile/threshold) yield for the
+retained layout, at a stated simulation count.</p>
+<h2>Step 3: Defect and failure impact (Runbook 66 pattern)</h2>
+<p>Runbook 66 estimates a <em>non-repairable</em> generator's reliability by Monte Carlo in
+a spreadsheet: 200 strings × 20 cells, series degradation per shorted cell
+(1 cell → 96 % string power, 2 → 90 %, more → string lost), blocking diodes
+per string, bypass diodes per cell, redundant interconnections. It converts
+a production test finding (8 defective diode interconnections) into a defect
+probability and simulates delivered power over 16,000 runs, finding mean
+0.998 of nominal and <code>P(power ≤ 95 %) = 0</code> <em>for that case</em>, then discusses
+the project decision (launch unrepaired vs cost/schedule/repair risk).</p>
+<p>Apply the pattern to your plant:</p>
+<ol>
+<li>Model constituents and architecture logic in cells (string lost on any
+   open-circuit cell; conservative short-circuit on bypass-diode loss,
+   Runbook 66's stated conventions, neglect of coupled failures noted there).</li>
+<li>Estimate defect probability from test/inspection counts
+   (<code>p = defects / at-risk interconnections</code>, as Runbook 66's 8/(200·20·2)).</li>
+<li>Simulate delivered power; report the probability of breaching your
+   required fraction of nominal, and record the decision rationale.
+   For repairable plant (inverters, trackers, cleaning crews), switch
+   formalism: New Supercab (rates/markov) or Petricab (queues, spares,
+   repairers) via the <a href="assessing-system-reliability.html">reliability guide</a>.</li>
+</ol>
+<h2>Agrivoltaics note</h2>
+<p>"CAB Energie leads" also list a solar field compatible with agricultural
+production. Combined layout (panels + cropping) is a <em>composed</em> use case
+here: Step-1/2 variables gain crop-relevant outputs (shading, land share)
+and Step-2 randomness gains rainfall, no combined case is documented in
+the sources, so mark any such study's agronomy model as operator-supplied.</p>
+<h2>Pitfalls and abstention</h2>
+<ul>
+<li>Runbook 18's coefficients and Runbook 66's 0.998 are study outputs under stated
+  hypotheses (Runbook 66 neglects coupled component/interconnection failures and
+  assumes non-evolving defects per expert statement), never transfer the
+  numbers without the hypotheses.</li>
+<li>Exact Runbook 18 parametric formula and slope-constraint expressions are
+  garbled in text extraction (equation objects): TODO / Unverified in
+  source, transcribe from the Runbook 18 PDF/workbook (<code>Zone 1.xls</code>).</li>
+<li>Yield laws must come from your site data/model; the documented laws list
+  is the sampling vocabulary, not a solar-resource model.</li>
+</ul>
+<h2>Concept references</h2>
+<p>Background reading (Wikipedia): <a href="https://en.wikipedia.org/wiki/Concentrated_solar_power">Concentrated solar power</a>, <a href="https://en.wikipedia.org/wiki/Solar_power_plant">Solar power plant</a>, <a href="https://en.wikipedia.org/wiki/Monte_Carlo_method">Monte Carlo method</a>.</p>
+<p>CAB tools pages: <a href="https://www.cabinnovation.com/ingenierie/outils">Engineering tools</a>, <a href="https://cabinnovation.com/logiciels/telechargement_logiciels.html">Software downloads</a>, <a href="https://www.cabinnovation.com/shop/">CAB Innovation shop</a>.</p></main>
+</body>
+</html>

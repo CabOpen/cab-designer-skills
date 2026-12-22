@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Markov processes: state-transition models of repairable systems</title>
+  <meta name="description" content="Markov processes: state-transition models of repairable systems — CAB Designer Skills.">
+  <style>
+    body{font:1.1rem/1.6 system-ui,sans-serif;max-width:76ch;margin:2rem auto;padding:0 1rem}
+    a{color:#075985}pre{overflow:auto;background:#f3f4f6;padding:1rem}code{overflow-wrap:anywhere}
+    nav{border-bottom:1px solid #ccc;padding-bottom:1rem}li{margin:.4rem 0}
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "Markov processes: state-transition models of repairable systems", "description": "Markov processes: state-transition models of repairable systems \u2014 CAB Designer Skills.", "url": "https://cabopen.github.io/cab-designer-skills/guides/markov-processes.html"}</script>
+</head>
+<body>
+  <nav><a href="../index.html">Overview</a></nav>
+  <main><!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+<h1>Markov processes: state-transition models of repairable systems</h1>
+<h2>Problem and when to use it</h2>
+<p>Your system moves between discrete states at rates you can state,
+components fail, are repaired, standbys switch in, and you need
+availability/reliability <em>over time</em>, including transients, not just a
+static probability. That memoryless, constant-rate world is exactly
+Markov modelling, implemented here by New Supercab (§§1.1–1.2:
+Kolmogorov equation; Taylor-series transient with scaling-and-squaring,
+stationary solution by Gauss-Jordan inversion, and first-passage
+indicators). Background:
+<a href="https://en.wikipedia.org/wiki/Markov_chain">Markov chain</a>,
+<a href="https://en.wikipedia.org/wiki/Reliability_engineering">Reliability engineering</a>
+(Wikipedia). Tool: <code>cab-designer-new-supercab</code>; tool selection is in the
+<a href="assessing-system-reliability.html">reliability guide</a>.</p>
+<h2>When Markov fits: and when it does not</h2>
+<p>Fits: constant transition rates, discrete condition states, repair and
+standby logic expressible as rates between states. Fails (use Petricab
+instead): non-exponential delays, guards/priorities, shared-resource
+queues, token logistics. Fails (use New Cabtree instead): a purely static
+Boolean combination with no time evolution. Runbook 68's whole point is the
+modelling discipline, rules to avoid errors, before any solver runs.</p>
+<h2>The three Supercab routes (Manual §3)</h2>
+<ol>
+<li><strong>Direct matrix.</strong> <code>Markov</code>: fill off-diagonal rates in <code>MAT</code>
+   (diagonal recomputed), initial vector <code>INIT</code> (sums to 1), operational
+   vector <code>ETAT</code>, mission time <code>T</code>. Read availability at <code>T</code>, asymptotic
+   availability, MTTF, MTBF, MUT, MDT and the full time series. Solvers:
+   exact transient (scaling-and-squaring Taylor, order 20–25),
+   stationary system, MTTF from the fundamental matrix of working states,
+   MTBF/MUT/MDT from asymptotic failure-boundary crossing frequency.</li>
+<li><strong>Boolean generator.</strong> <code>NON (Système Booléen)</code> (Boolean System): <code>n</code> elements with
+   active rate, standby rate and OFF condition (0 = permanently active or
+   a logical standby condition), plus a global success condition
+   (e.g. <code>a * (b + c)</code>); <code>Actualiser</code> builds the 2^n-state matrix, rates
+   commuting between active/standby per state.</li>
+<li><strong>Architecture evaluation.</strong> <code>Architecture</code>: subsystems as redundancy
+   tables (with spares stock and turnaround logistics), internal logical
+   Markov structures, or direct values, composed by one success
+   equation; <code>Calculer</code> runs the chain, <code>Dessiner</code> builds
+   <code>Architecture_Graphique</code>, <code>Rapport</code> exports Word/PDF. Cell UDFs
+   (<code>=Markov(...)</code>, <code>=MarkovBooleen(...)</code>, <code>=Redondance(...)</code>,
+   <code>=RedondanceComplete(...)</code>, <code>=EvaluerSystemeGlobal(...)</code>) cover the
+   same ground formula-side.</li>
+</ol>
+<h2>The two modelling lessons that make or break a study</h2>
+<p><strong>Group equivalent states (Runbook 30).</strong> Runbook 30 evaluates a satellite
+mechatronic system, 4 identical mechanisms, each with position sensor(s)
+and drive electronics (rates: electronics 1000 fits, sensor 250 fits,
+mechanism 200 fits; standby λON = 10·λOFF), against a reliability
+objective of 0.87 at 10 years across six architectures (none; per-mechanism
+electronics redundancy; global electronics+sensor redundancy; cold-standby
+2oo3 blocks; cold-standby 4oo5 electronics with 1oo8 sensors nominally OFF;
+same with 4oo8 OFF), then re-evaluates the chosen architecture in degraded
+3-of-4-mechanisms operation. Its stated lesson: regrouping equivalent
+states is <em>necessary</em> at this complexity, and automatic model generation
+earns its keep. Apply it before the Boolean generator's 2^n explosion
+forces your hand.</p>
+<p><strong>Model the switching, not just the standby (Runbook 68).</strong> Runbook 68's application
+set is a checklist of where Markov models go wrong: cold standby 1oo2
+<em>with switching delay</em>, the same commutated by a switch, shared resources
+(one power converter feeding redundant chains), 3oo4 mechanism redundancy,
+a communication system. A switch with a delay is an extra state/phase in
+your chain, if your rates cannot express it, say the model assumes
+instantaneous switching and record the assumption.</p>
+<h2>Worked pattern (Supercab annex: hydraulic generation)</h2>
+<p>Success <code>a * (b + c)</code> at <code>T = 1000 h</code>: <code>a</code> main pumping (active repairable
+1/2) → 0.998004; <code>b</code> backup pumping (passive-standby 1/2) → 0.996512;
+<code>c</code> distribution (<code>c1*(c2+c3)</code>) → 0.994210; <strong>global 0.997985</strong>. Rates
+behind those numbers are equation objects in extraction, read them from
+the manual annex; reuse the <em>structure</em> (redundancy table + logical
+structure composed by one equation), not the values.</p>
+<h2>Cross-checks</h2>
+<ul>
+<li><strong>EN 61508 architectures (Runbook 40):</strong> evaluate the standard's safety-system
+  architectures (sensors/processing/actuators, each with failure rate λ)
+  by Markov modelling and confront PFD/PFH with the standard's own
+  formulas, operating assumptions stated, the template for “textbook
+  formula vs explicit state model” verification studies.</li>
+<li><strong>Runbook 16/Runbook 48:</strong> the same constellation/architecture treated analytically,
+  by Markov chains and by simulation, agreement across formalisms (and
+  the analytic shortcut of Runbook 69 for a conservative first figure) is the
+  study's credibility. See
+  <a href="evaluating-production-and-network-systems.html">Evaluating production and network systems</a>.</li>
+</ul>
+<p>Exit condition: availability/reliability named by regime (transient at
+<code>T</code> vs asymptotic), MTTF/MTBF/MUT/MDT as applicable, state count and
+grouping stated, switching/repair assumptions explicit.</p>
+<h2>Pitfalls and abstention</h2>
+<ul>
+<li>Memoryless rates fitted to wearing items: constant λ hides ageing,
+  pair with Cabmodel degradation fits (<a href="modelling-degradation-and-wear.html">degradation guide</a>)
+  or accept the approximation explicitly.</li>
+<li>Ungrouped Boolean state spaces explode combinatorially; group
+  equivalents (Runbook 30) or decompose into Architecture subsystems.</li>
+<li>Exact solver settings (scaling counts, series order beyond “20 to 25”,
+  any state limits) are partly lost in extraction:
+  TODO / Unverified in source, Manual §1.2.</li>
+</ul>
+<h2>Runbooks and examples for reference</h2>
+<ul>
+<li>Runbook 16, Stratégie de déploiement d'une constellation de satellites [Deployment strategy for a satellite constellation]:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2016.pdf</li>
+<li>Runbook 30, Modélisation markovienne d'un système mécatronique (regroupement d'états) [Markov modelling of a mechatronic system (state grouping)]:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2030.pdf</li>
+<li>Runbook 40, Évaluation des architectures EN 61508 [Evaluating EN 61508 architectures]:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2040.pdf</li>
+<li>Runbook 48, Évaluation d'une architecture (plusieurs outils) [Evaluating an architecture (several tools)]:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2048.pdf</li>
+<li>Runbook 68, Démarche de modélisation markovienne [Markov modelling approach]:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2068.pdf</li>
+<li>Runbook 69, Disponibilité opérationnelle par formules analytiques [Operational availability by analytic formulas]:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2069_0.pdf</li>
+</ul>
+<h2>Concept references</h2>
+<p>Background reading (Wikipedia): <a href="https://en.wikipedia.org/wiki/Markov_chain">Markov chain</a>, <a href="https://en.wikipedia.org/wiki/Reliability_engineering">Reliability engineering</a>.</p>
+<p>CAB tools pages: <a href="https://www.cabinnovation.com/ingenierie/outils">Engineering tools</a>, <a href="https://cabinnovation.com/logiciels/telechargement_logiciels.html">Software downloads</a>, <a href="https://cabinnovation.com/node/391">CAB Designer product page</a>, <a href="https://www.cabinnovation.com/shop/">CAB Innovation shop</a>.</p></main>
+</body>
+</html>

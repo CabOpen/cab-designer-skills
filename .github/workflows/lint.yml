@@ -1,0 +1,63 @@
+name: Lint
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint skills, links and CDS configuration
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install lint and CDS tooling
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pyyaml continuous-delivery-scripts
+      - name: Validate CDS project configuration
+        run: cd-check-project-config
+      - name: Lint skills (frontmatter, scope, sections, links, British English)
+        run: python scripts/lint_skills.py
+      # cd-license-files inserts its header above SKILL.md frontmatter,
+      # which would break skill parsing; restore those files after the run
+      # (their licences are covered by the repository LICENSE), then fail
+      # if any other file's header is missing or stale.
+      - name: Check licence headers (cd-license-files)
+        run: |
+          cd-license-files
+          git checkout -- '.agents/skills/*/SKILL.md' '.agents/skills/skill-creator/templates/skill-template.md'
+          git diff --exit-code
+      - name: Render CDS guides (smoke check)
+        run: |
+          cd-generate-docs --output_directory docs
+          test -f docs/guides/index.html
+          test -f docs/guides/designing-a-drone.html
+          test -f docs/guides/simulating-a-constellation.html
+          test -f docs/guides/planning-a-project.html
+          test -f docs/guides/assessing-system-reliability.html
+          test -f docs/guides/planning-a-solar-plant.html
+          test -f docs/guides/planning-a-wind-farm.html
+          test -f docs/guides/planning-a-market-garden.html
+          test -f docs/guides/optimising-maintenance-and-spares.html
+          test -f docs/guides/fitting-reliability-and-test-data.html
+          test -f docs/guides/designing-shapes-and-experiments.html
+          test -f docs/guides/evaluating-production-and-network-systems.html
+          test -f docs/guides/quantifying-uncertainty-and-health-monitoring.html
+          test -f docs/guides/stress-testing-a-system.html
+          test -f docs/guides/optimising-across-domains.html
+          test -f docs/guides/designing-experiment-plans.html
+          test -f docs/guides/fmeca-fmea-analysis.html
+          test -f docs/guides/modelling-degradation-and-wear.html
+          test -f docs/guides/fault-tree-analysis.html
+          test -f docs/guides/markov-processes.html
+          test -f docs/guides/stochastic-petri-nets.html
+          test -f docs/guides/monte-carlo-simulation.html
+          test -f docs/guides/dependability-engineering.html

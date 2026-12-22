@@ -1,0 +1,21 @@
+version: 2
+updates:
+  # Keep GitHub Actions versions in every workflow current. Grouped into a
+  # single weekly PR so the assert-news auto-merge flow handles one PR.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "07:00"
+      timezone: "Europe/Paris"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependabot"
+    commit-message:
+      prefix: "ci"
+      include: "scope"
+    groups:
+      github-actions:
+        patterns:
+          - "*"

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://cabopen.github.io/cab-designer-skills/sitemap.xml

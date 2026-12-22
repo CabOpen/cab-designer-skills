@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monte Carlo simulation: distributions, quantiles and rare events</title>
+  <meta name="description" content="Monte Carlo simulation: distributions, quantiles and rare events — CAB Designer Skills.">
+  <style>
+    body{font:1.1rem/1.6 system-ui,sans-serif;max-width:76ch;margin:2rem auto;padding:0 1rem}
+    a{color:#075985}pre{overflow:auto;background:#f3f4f6;padding:1rem}code{overflow-wrap:anywhere}
+    nav{border-bottom:1px solid #ccc;padding-bottom:1rem}li{margin:.4rem 0}
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "Monte Carlo simulation: distributions, quantiles and rare events", "description": "Monte Carlo simulation: distributions, quantiles and rare events \u2014 CAB Designer Skills.", "url": "https://cabopen.github.io/cab-designer-skills/guides/monte-carlo-simulation.html"}</script>
+</head>
+<body>
+  <nav><a href="../index.html">Overview</a></nav>
+  <main><!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+<h1>Monte Carlo simulation: distributions, quantiles and rare events</h1>
+<h2>Problem and when to use it</h2>
+<p>Your calculation is fine, its inputs are not single numbers. Monte Carlo
+simulation propagates random inputs through the workbook many times and
+returns the <em>distribution</em> of each result: mean, spread, quantiles,
+probability of breaching a threshold. That is <a href="https://cabinnovation.com/node/391">Cab Designer</a> (§3) and the
+simulation half of every coupled stochastic tool in this suite. Background:
+<a href="https://en.wikipedia.org/wiki/Monte_Carlo_method">Monte Carlo method</a>,
+<a href="https://en.wikipedia.org/wiki/Importance_sampling">Importance sampling</a>,
+<a href="https://en.wikipedia.org/wiki/Stratified_sampling">Stratified sampling</a>
+(Wikipedia). Tool: <code>cab-designer-simulation</code>; selection guidance is in
+<a href="https://github.com/CabOpen/cab-designer-skills/blob/main/TOOL-ROUTING.md">TOOL-ROUTING.md</a>.</p>
+<h2>Mechanics (Manual §3)</h2>
+<p>Each random variable is drawn uniform on [0,1) and mapped through the
+inverse distribution function where it exists, the manual's example is
+exponential operating time <code>TTF = -LN(RAND())/λ</code>. The 20 named laws (V2
+§3.2; the V3 manual lists 17, confirm in Help, see the extraction summary):
+Beta, Binomial, Chi square, Erlang, Exponential, Gamma, Geometric, Gumbel,
+Hypergeometric, Lognormal, Normal, Normal Standard, Pareto, Pearson,
+Poisson, Student, Triangular, Uniform, Gamma Variance, Weibull.</p>
+<h2>Workflow</h2>
+<ol>
+<li><strong>Declare variables</strong>, <em>Variables</em> (Simulation menu) builds <code>RANDOM</code>:
+   name, law (drop-down), parameters per the Help button's convention.
+   Never guess a law's parameter order: the manual tabulates none, and
+   “Gamma Variance” is named but undefined in every source.</li>
+<li><strong>Declare results</strong>, <em>Outputs</em> builds <code>SIMULATION_RESULTS</code>: name,
+   optional graph, output type (average, standard deviation, quantile with
+   its level in the Parameter line, or probability of exceeding / falling
+   below a threshold).</li>
+<li><strong>Wire formulas</strong>, simulation formulas in <code>RANDOM</code>'s <code>Value</code> column;
+   requested-result formulas in <code>SIMULATION_RESULTS</code>' <code>Value</code> column.
+   Result cells take names like <code>Var_1_Average</code>, <code>Result_2_Quantile</code>,
+   <code>Result_below_threshold</code>. A law reading a constant cell is the classic
+   silent failure, trace the <code>Value</code> wiring first.</li>
+<li><strong>Launch</strong>, <em>Simulation</em>: number of draws, graph display, keep-detail
+   options. Exit condition: every declared statistic over a stated draw
+   count (the manual's worked launch example reports an average, a
+   quantile and a 3 % below-threshold risk).</li>
+</ol>
+<p>Side effect worth knowing: a simulation run creates
+<code>Monte_Carlo_Simulation = true</code> in the file, the trigger that later
+offers optimisation coupling. See
+<a href="planning-a-market-garden.html">Planning a market garden</a> and
+<a href="simulating-a-constellation.html">Simulating a constellation</a> for coupled
+uses.</p>
+<h2>Making estimates trustworthy (Runbook 15/17/26/2)</h2>
+<ul>
+<li><strong>Cross-check calculation vs simulation</strong> on the same system (Runbook 2):
+  analytic and Monte Carlo reliabilities at the same horizon; disagreement
+  localises modelling error, not “simulation noise”.</li>
+<li><strong>Rare events:</strong> Runbook 15's variance reduction (stratified sampling,
+  importance sampling) concentrates draws in the domain of interest and
+  reweights by total probability, benchmarked there against analytic
+  results (resistance/stress, voting, 1oo2 redundancy) with stated limits.
+  No built-in variance-reduction switch is documented in the manuals.</li>
+<li><strong>Quantiles with few runs:</strong> Runbook 17's Wilks order-statistic bounds and
+  bootstrap put distribution-free confidence logic around an estimated
+  quantile, state the sample-size basis.</li>
+<li><strong>Tails:</strong> Runbook 26 (extreme-value theory) models a scarcely observed tail
+  and estimates exceedance probabilities beyond your sample, beside, not
+  instead of, direct simulation.</li>
+<li><strong>Spreadsheet-scale Monte Carlo</strong> (Runbook 66, solar generator): cell-per-
+  constituent logic formulas (<code>SI(ALEA()&lt;p;…)</code> in the French Runbook) plus many
+  repetitions (16,000 runs via Simcab there) give a delivered-power
+  distribution and <code>P(power ≤ 95 %) = 0</code> for that case, the pattern for
+  when the “simulation” is your own cell logic.</li>
+</ul>
+<h2>When simulation alone is not enough</h2>
+<ul>
+<li>Choosing between alternatives <em>on</em> a simulated statistic → coupling
+  (optimise the mean with rough-then-fine screening, or the quantile
+  directly). Runbook 85 quantifies the cost problem: 5,000 evaluations × 5,000
+  simulations = 25 million naive draws; its OCBA coupling example cut a
+  63-minute optimisation to 7 minutes (50 rough / 2,000 fine simulations).</li>
+<li>Fitting the input laws themselves to data → Cabmodel
+  (<a href="fitting-reliability-and-test-data.html">fitting guide</a>).</li>
+<li>Dynamics with queues/resources → Petricab's internal Monte Carlo
+  (<a href="stochastic-petri-nets.html">Stochastic Petri nets</a>) rather than
+  spreadsheet draws.</li>
+</ul>
+<h2>Pitfalls and abstention</h2>
+<ul>
+<li>A mean without its quantile/threshold probability hides exactly the
+  tail a decision usually cares about, declare all three output kinds.</li>
+<li>Seeds/reproducibility, parallel draws and any CLI/headless run are not
+  documented: TODO / Unverified in source. Do not promise a reproducible
+  run or a batch mode.</li>
+<li>Law parameter orders come from the Help button/workbook, never from
+  memory (see Step 1), and the 20-vs-17 law-list conflict (§3 mechanics)
+  decides availability of Pearson/Student/Gamma Variance.</li>
+</ul>
+<h2>Runbooks and examples for reference</h2>
+<ul>
+<li>Runbook 2, Calcul vs simulation de Monte-Carlo [Calculation versus Monte Carlo simulation]:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%202_0.pdf</li>
+<li>Runbook 15, Réduction de variance [Variance reduction]:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2015.pdf</li>
+<li>Runbook 17, Estimation d'un quantile (Wilks, bootstrap) [Estimating a quantile (Wilks, bootstrap)]:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2017.pdf</li>
+<li>Runbook 26, Théorie des valeurs extrêmes [Extreme-value theory]:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2026.pdf</li>
+<li>Runbook 52, Particules dans un codeur (Monte Carlo) [Particles in an encoder (Monte Carlo)]:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2052.pdf</li>
+<li>Runbook 66, Perte d'interconnexions dans un générateur solaire [Interconnection loss in a solar generator]:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2066.pdf</li>
+<li>Runbook 85, Optimisation à partir de résultats de simulation [Optimisation from simulation results]:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2085.pdf</li>
+</ul>
+<h2>Concept references</h2>
+<p>Background reading (Wikipedia): <a href="https://en.wikipedia.org/wiki/Monte_Carlo_method">Monte Carlo method</a>, <a href="https://en.wikipedia.org/wiki/Importance_sampling">Importance sampling</a>, <a href="https://en.wikipedia.org/wiki/Stratified_sampling">Stratified sampling</a>, <a href="https://en.wikipedia.org/wiki/Latin_hypercube_sampling">Latin hypercube sampling</a>, <a href="https://en.wikipedia.org/wiki/Extreme_value_theory">Extreme value theory</a>.</p>
+<p>CAB tools pages: <a href="https://www.cabinnovation.com/ingenierie/outils">Engineering tools</a>, <a href="https://cabinnovation.com/logiciels/telechargement_logiciels.html">Software downloads</a>, <a href="https://www.cabinnovation.com/shop/">CAB Innovation shop</a>.</p></main>
+</body>
+</html>

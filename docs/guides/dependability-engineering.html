@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dependability engineering: identify, quantify, cross-check, act</title>
+  <meta name="description" content="Dependability engineering: identify, quantify, cross-check, act — CAB Designer Skills.">
+  <style>
+    body{font:1.1rem/1.6 system-ui,sans-serif;max-width:76ch;margin:2rem auto;padding:0 1rem}
+    a{color:#075985}pre{overflow:auto;background:#f3f4f6;padding:1rem}code{overflow-wrap:anywhere}
+    nav{border-bottom:1px solid #ccc;padding-bottom:1rem}li{margin:.4rem 0}
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "Dependability engineering: identify, quantify, cross-check, act", "description": "Dependability engineering: identify, quantify, cross-check, act \u2014 CAB Designer Skills.", "url": "https://cabopen.github.io/cab-designer-skills/guides/dependability-engineering.html"}</script>
+</head>
+<body>
+  <nav><a href="../index.html">Overview</a></nav>
+  <main><!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+<h1>Dependability engineering: identify, quantify, cross-check, act</h1>
+<h2>Problem and when to use it</h2>
+<p>“Is this system dependable?” decomposes into four questions, will it do
+its job (<strong>reliability</strong>), is it there when needed (<strong>availability</strong>), can
+it be restored (<strong>maintainability</strong>), and can it hurt (<strong>safety</strong>), and no
+single formalism answers all four. This guide is the discipline-level
+workflow that sequences the CAB Designer methods; each method's execution
+detail lives in its own skill and guide. Background:
+<a href="https://en.wikipedia.org/wiki/Reliability_engineering">Reliability engineering</a>,
+<a href="https://en.wikipedia.org/wiki/Failure_mode_and_effects_analysis">Failure mode and effects analysis</a>,
+<a href="https://en.wikipedia.org/wiki/Fault_tree_analysis">Fault tree analysis</a>
+(Wikipedia). The router skill is <code>cab-designer-dependability</code>.</p>
+<h2>The method map</h2>
+<table>
+<thead>
+<tr>
+<th>Your question</th>
+<th>Method (skill)</th>
+<th>Headline output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What can fail, how, and what happens?</td>
+<td>FMECA/APR bottom-up (Failcab)</td>
+<td>ranked modes, criticity/IPR, actions</td>
+</tr>
+<tr>
+<td>Probability of this feared event? Dominant causes?</td>
+<td>Fault tree (Cabtree)</td>
+<td><code>P(Top)</code>, cut sets, importance factors</td>
+</tr>
+<tr>
+<td>Availability over time, repairable, constant rates?</td>
+<td>Markov (Supercab)</td>
+<td><code>A(t)</code>, asymptotic A, MTTF/MTBF/MUT/MDT</td>
+</tr>
+<tr>
+<td>Queues, shared crews, spares, timed guards?</td>
+<td>Petri nets (Petricab)</td>
+<td>mean availability <code>E[A]</code>, costs, bottlenecks</td>
+</tr>
+<tr>
+<td>Distribution of a result under uncertain inputs?</td>
+<td>Monte Carlo (simulation)</td>
+<td>mean, SD, quantiles, threshold probabilities</td>
+</tr>
+<tr>
+<td>Laws/rates unknown, derive them from data?</td>
+<td>Fitting (Cabmodel)</td>
+<td>fitted law, acceleration, Fisher intervals</td>
+</tr>
+<tr>
+<td>Best design/maintenance settings?</td>
+<td>Optimisation around the above</td>
+<td>periods, stocks, redundancy choices</td>
+</tr>
+</tbody>
+</table>
+<p>Dedicated guides: <a href="fmeca-fmea-analysis.html">FMECA/FMEA</a>,
+<a href="fault-tree-analysis.html">Fault Tree Analysis</a>,
+<a href="markov-processes.html">Markov processes</a>,
+<a href="stochastic-petri-nets.html">Stochastic Petri nets</a>,
+<a href="monte-carlo-simulation.html">Monte Carlo simulation</a>,
+<a href="fitting-reliability-and-test-data.html">Fitting reliability and test data</a>,
+<a href="optimising-maintenance-and-spares.html">Optimising maintenance and spares</a>.</p>
+<h2>Workflow (Runbook 42 framing → Runbook 1/2/48 discipline)</h2>
+<ol>
+<li><strong>Identify, iteratively.</strong> Runbook 42: search and identify risks, rank by
+   severity and/or occurrence, then treat, prevention to reduce
+   probability, protection to reduce severity. Bottom-up FMECA/APR
+   (Failcab, 5 guide words for the functional pass) enumerates modes;
+   the deductive pass questions each function for loss, degradation or
+   untimely operation, including environmental perturbations and
+   sensitivities. Decomposition granularity is your choice, functional,
+   temporal, process, task (Runbook 42 §1.1), but state it.</li>
+<li><strong>Fit what is unknown.</strong> Rates/laws from tests or field returns via
+   Cabmodel before quantifying (heterogeneous conditions, censoring,
+   acceleration, Runbook 33/36 patterns in the fitting guide).</li>
+<li><strong>Quantify by shape, not habit.</strong> Static combinations → fault tree;
+   memoryless repairable dynamics → Markov; timed/resource dynamics →
+   Petri; arbitrary workbook uncertainty → Monte Carlo. Standards named
+   in the sources anchor formats: CEI 61025/ARP4761 (fault trees),
+   CEI 60812 &amp; MIL-STD-1629A &amp; AIAG-VDA (FMECA variants), EN 61508
+   safety architectures (Runbook 40).</li>
+<li><strong>Name the metric.</strong> <code>R(t)</code>/<code>Q(t)</code>; <code>P(Top)</code> at a stated truncation;
+   <code>A(t)</code> vs asymptotic availability vs horizon-mean <code>E[A]</code>; MTTF/MTBF/
+   MUT/MDT; PFD/PFH; Birnbaum/Fussell-Vesely; criticity/IPR scores.
+   Most dependability disputes are metric confusions, not arithmetic.</li>
+<li><strong>Cross-check (Runbook 1/Runbook 2/Runbook 48).</strong> Same system, same data, second
+   formalism: Runbook 1 compares evaluation methods on one water-supply system,
+   Runbook 2 calculation vs Monte Carlo, Runbook 48 one architecture across tools.
+   Start from Runbook 69's conservative analytic availability for a cheap bound.
+   Report the gap.</li>
+<li><strong>Act and record residual risk.</strong> Importance/criticity ranking drives
+   redundancy, prevention/protection actions, maintenance periods and
+   spares (maintenance guide); Runbook 3's mechatronic table (feared event →
+   system effect → action: redundancy here, breaker there) is the output
+   format to imitate. Exit condition: a statement naming boundary, modes,
+   methods, metrics, assumptions and remaining risks.</li>
+</ol>
+<h2>Worked micro-pattern (Runbook 3, armed actuator chain)</h2>
+<p>A computer drives a motor from a position sensor (processor + RAM +
+28 VDC converter feed). Step 1 (Failcab-style): converter loss, input
+short-circuit, sensor/electronics failures as feared events with system
+effects and actions (redundancy except the mechanism itself; breaker/fuse
+protecting the general bus). Step 2: quantify the surviving architecture
+with the method its shape dictates (fault tree for the feared loss event;
+Markov/Petri once repair enters). Steps 3–5: name <code>P(loss)</code> vs availability,
+cross-check by simulation, act on the dominant cut set or mode.</p>
+<h2>Pitfalls and abstention</h2>
+<ul>
+<li>Quantifying before identifying: a precise number for an incomplete mode
+  list (Step 1 exists to prevent this).</li>
+<li>Scores quoted as probabilities (IPR, criticity colours) or <code>E[A]</code> quoted
+  as <code>A(t)</code>: the two most common dependability reporting errors in these
+  sources.</li>
+<li>Independence, repair-as-new and instantaneous-switching assumptions are
+  embedded differently in each formalism, list them per method, per Runbook 68.</li>
+<li>Standards beyond those named above are TODO / Unverified in source here.</li>
+</ul>
+<h2>Runbooks and examples for reference</h2>
+<ul>
+<li>Runbook 1, Comparer des méthodes d'évaluation de SdF (alimentation en eau) [Comparing dependability assessment methods (water supply)]:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%201.pdf</li>
+<li>Runbook 2, Calcul vs simulation de Monte-Carlo [Calculation versus Monte Carlo simulation]:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%202_0.pdf</li>
+<li>Runbook 3, Analyse de risques et fiabilité d'un système mécatronique [Risk analysis and reliability of a mechatronic system]:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%203.pdf</li>
+<li>Runbook 11, Fiabilité opérationnelle de systèmes en réseaux [Operational reliability of networked systems]:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2011.pdf</li>
+<li>Runbook 34, Exploitation d'une installation pétrolière (ARGENO V.2) [Operating an oil installation (ARGENO V.2)]:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2034.pdf</li>
+<li>Runbook 40, Évaluation des architectures EN 61508 [Evaluating EN 61508 architectures]:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2040.pdf</li>
+<li>Runbook 42, AMDEC et analyses dysfonctionnelles [FMECA and dysfunctional analyses]:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2042.pdf</li>
+<li>Runbook 48, Évaluation d'une architecture (plusieurs outils) [Evaluating an architecture (several tools)]:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2048.pdf</li>
+<li>Runbook 69, Disponibilité opérationnelle par formules analytiques [Operational availability by analytic formulas]:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2069_0.pdf</li>
+</ul>
+<h2>Concept references</h2>
+<p>Background reading (Wikipedia): <a href="https://en.wikipedia.org/wiki/Reliability_engineering">Reliability engineering</a>, <a href="https://en.wikipedia.org/wiki/Failure_mode_and_effects_analysis">Failure mode and effects analysis</a>, <a href="https://en.wikipedia.org/wiki/Fault_tree_analysis">Fault tree analysis</a>, <a href="https://en.wikipedia.org/wiki/Markov_chain">Markov chain</a>, <a href="https://en.wikipedia.org/wiki/Petri_net">Petri net</a>.</p>
+<p>CAB tools pages: <a href="https://cabinnovation.com/node/391">CAB Designer product page</a>, <a href="https://www.cabinnovation.com/ingenierie/outils">Engineering tools</a>, <a href="https://cabinnovation.com/logiciels/telechargement_logiciels.html">Software downloads</a>, <a href="https://www.cabinnovation.com/shop/">CAB Innovation shop</a>.</p></main>
+</body>
+</html>

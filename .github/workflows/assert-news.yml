@@ -1,0 +1,49 @@
+name: Assert news
+
+# PR gate from continuous-delivery-scripts: every change needs a news
+# fragment in changes/. For Dependabot branches with no fragment,
+# cd-assert-news auto-generates one (see AUTOGENERATE_NEWS_FILE_ON_DEPENDENCY_UPDATE
+# and DEPENDENCY_UPDATE_* in pyproject.toml), commits it as supercabot
+# <contact@cabinnovation.com> and pushes it back, then fails so CI re-runs
+# on the updated branch. This workflow therefore needs write permissions.
+# Repository settings required: workflow permissions "Read and write"
+# (or set secret RELEASE_TOKEN with contents:write to be used instead of
+# the default GITHUB_TOKEN). Dependabot's first run on a PR may not receive
+# repository secrets; the github.token fallback covers that case.
+
+on:
+  pull_request:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  assert-news:
+    name: Assert news fragment
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.RELEASE_TOKEN || github.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install CDS tooling
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install continuous-delivery-scripts
+      - name: Configure CI git identity
+        run: |
+          git config user.name "supercabot"
+          git config user.email "contact@cabinnovation.com"
+      - name: Check news fragment (auto-generate for dependency updates)
+        run: cd-assert-news --current-branch "$HEAD_BRANCH"
+        env:
+          HEAD_BRANCH: ${{ github.head_ref }}
+          GIT_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+          GIT_AUTHOR_NAME: supercabot
+          GIT_AUTHOR_EMAIL: contact@cabinnovation.com
+          GIT_COMMITTER_NAME: supercabot
+          GIT_COMMITTER_EMAIL: contact@cabinnovation.com

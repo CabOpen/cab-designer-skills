@@ -1,0 +1,28 @@
+name: Dependabot auto-merge
+
+# Enable GitHub auto-merge on every Dependabot PR. The merge itself happens
+# only when required status checks pass (Lint, Assert news, Detect secrets),
+# so branch protection / rulesets must require those checks and the
+# repository setting "Allow auto-merge" must be enabled:
+#   Settings > General > Allow auto-merge
+# The assert-news workflow may push an auto-generated news fragment to the
+# Dependabot branch first; auto-merge then applies after checks re-pass.
+
+on:
+  pull_request:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    name: Enable auto-merge for Dependabot PRs
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enable auto-merge
+        run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}

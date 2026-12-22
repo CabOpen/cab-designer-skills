@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modelling degradation and wear: from measurements to remaining life</title>
+  <meta name="description" content="Modelling degradation and wear: from measurements to remaining life — CAB Designer Skills.">
+  <style>
+    body{font:1.1rem/1.6 system-ui,sans-serif;max-width:76ch;margin:2rem auto;padding:0 1rem}
+    a{color:#075985}pre{overflow:auto;background:#f3f4f6;padding:1rem}code{overflow-wrap:anywhere}
+    nav{border-bottom:1px solid #ccc;padding-bottom:1rem}li{margin:.4rem 0}
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "Modelling degradation and wear: from measurements to remaining life", "description": "Modelling degradation and wear: from measurements to remaining life \u2014 CAB Designer Skills.", "url": "https://cabopen.github.io/cab-designer-skills/guides/modelling-degradation-and-wear.html"}</script>
+</head>
+<body>
+  <nav><a href="../index.html">Overview</a></nav>
+  <main><!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+<h1>Modelling degradation and wear: from measurements to remaining life</h1>
+<h2>Problem and when to use it</h2>
+<p>Things wear out gradually, a battery fades, a bearing abrades, a coating
+thins, a crack grows, and you must turn periodic measurements of that
+wear into a reliability statement and a remaining-life estimate. That is
+<strong>stochastic degradation modelling</strong>, the second Cabmodel branch
+(<code>cab-designer-cabmodel</code>). Background:
+<a href="https://en.wikipedia.org/wiki/Wear">Wear</a>,
+<a href="https://en.wikipedia.org/wiki/Tribology">Tribology</a>,
+<a href="https://en.wikipedia.org/wiki/Fatigue_(material)">Fatigue (material)</a>,
+<a href="https://en.wikipedia.org/wiki/Remaining_useful_life">Remaining useful life</a>
+(Wikipedia). Start from the <a href="index.html">guide index</a>; fitting mechanics are
+in the <a href="fitting-reliability-and-test-data.html">fitting guide</a>.</p>
+<h2>Step 1: Pick the degradation process by the trajectory shape</h2>
+<p>Cabmodel's increments likelihood (§1.2.2) supports four processes; choose
+by observed monotonicity and noise (selection guide §1.4):</p>
+<table>
+<thead>
+<tr>
+<th>Process</th>
+<th>Use it when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gamma</td>
+<td>Strictly monotone, irreversible wear (abrasion, erosion, material loss); increments stay positive</td>
+</tr>
+<tr>
+<td>Inverse Gaussian</td>
+<td>Strictly monotone wear needing the exact first-passage (threshold-crossing) reliability in closed form</td>
+</tr>
+<tr>
+<td>Wiener</td>
+<td>Local reversibility / measurement noise around a drift (quasi-monotone trajectories, metrology noise)</td>
+</tr>
+<tr>
+<td>Variance Gamma</td>
+<td>Shock-loaded damage: jumps plus heavy tails (subordinated Brownian-with-drift)</td>
+</tr>
+</tbody>
+</table>
+<p>The fitted-model plot makes the diagnostic explicit: strictly monotone
+(100 % of increments ≥ 0), quasi-monotone within the manual's recoil bound,
+or non-monotone, read it before trusting a monotone process.</p>
+<h2>Step 2: Pick the time kinetics</h2>
+<p>How wear rate evolves with (equivalent) age (Cabmodel §1.2.3):</p>
+<ul>
+<li><strong>Stationary</strong>, constant rate; one wear-speed parameter. Abrasive
+  steady wear, stable drift at fixed stress.</li>
+<li><strong>Power law</strong>, rate evolves as a power of age; the exponent has direct
+  physical reading: =1 stationary-linear, &lt;1 decelerating (running-in,
+  passivation), &gt;1 accelerating (crack propagation by the Paris law,
+  film-rupture wear, advanced thermomechanical fatigue).</li>
+<li><strong>Neural kinetics</strong>, non-parametric rate/shape functions
+  (<code>1→3→2</code> for Gamma/Wiener rate+exponent; <code>1→H→4</code> for variance Gamma)
+  when no simple equation fits.</li>
+</ul>
+<p>Acceleration (temperature, vibration, humidity, cycling) re-scales time
+into equivalent time via the §1.3 law catalogue (Arrhenius,
+Norris-Landzberg, Peck, Basquin, Eyring, Coffin-Manson), the same laws
+as in the <a href="stress-testing-a-system.html">stress-testing guide</a>, where Runbook 53's
+temperature+vibration plan is the worked template.</p>
+<h2>Step 3: Fit, then convert degradation to reliability</h2>
+<ol>
+<li>Configure <code>Fitting</code> (process + dynamics + acceleration laws, sample
+   size, measurement points), enter trajectories, click <code>Optimiser (AlgoG)</code>
+   (MLE on increments). Validate on <code>Simuler Données</code> (Simulate Data) synthetic data first
+   when the pipeline is new.</li>
+<li>Set the failure threshold (the degradation level you call failure) and
+   run <code>Calculer Survie &amp; Weibull Équivalente</code> (Calculate Survival &amp; Equivalent Weibull): reliability is the
+   first-passage distribution, marginal CDF (Gamma), exact expression
+   (inverse Gaussian), or Monte Carlo with 1,500 replicates (Wiener/neural).</li>
+<li>Read the <strong>mean residual life (MRE)</strong> by integrating that reliability,
+   and the equivalent Weibull <code>(β, η)</code> by least squares on linearised
+   Weibull paper with its <code>R²</code>, the bridge back to ordinary reliability
+   language. Runbook 44/45 build exactly this degradation→predictive-reliability
+   model (offline before use; nonlinear accelerated form in Runbook 45).</li>
+</ol>
+<p><strong>Worked pattern (Runbook 51, battery):</strong> lithium-ion capacity fade tracked at
+several temperatures and depths of discharge, ignoring an initial ~10 %
+storage/first-cycle transient; a non-stationary Gamma process accelerated
+by temperature and DOD is fitted, then remaining life is estimated for a
+battery at 30 °C / 50 % discharge sitting at 70 % capacity with a 50 %
+minimum for the application. Same moves, your threshold and conditions.</p>
+<h2>Step 4: When wear is not a trajectory: life-phase laws (Runbook 24/37/70)</h2>
+<p>Not every ageing story is measured degradation:</p>
+<ul>
+<li><strong>Bertholon model (Runbook 24, railways):</strong> 4-parameter two-phase ageing,
+  constant failure rate, then a rising-rate (Weibull) phase after time T,
+  fitted to (here simulated) field data; a 7-parameter three-phase
+  extension covers the full bathtub curve. Use when only lifetimes exist
+  but the hazard clearly changes regime.</li>
+<li><strong>Runbook 37 (non-repairable replacement):</strong> mortality-law fitting from field
+  data plus the optimal replacement instant, the decision endpoint of a
+  degradation/life model (see the
+  <a href="optimising-maintenance-and-spares.html">maintenance guide</a>).</li>
+<li><strong>Runbook 70 (electronic wear):</strong> taking component wear into reliability
+  estimates, the check that constant-rate (exponential) electronics
+  assumptions are not silently expiring.</li>
+<li><strong>Multiple phenomena (Runbook 29):</strong> field data with several simultaneous
+  degradation mechanisms must be modelled as such (competing processes
+  per mechanism, then combined); a single pooled process hides which
+  mechanism kills first. Equations are in the Runbook, cite it for specifics.</li>
+</ul>
+<h2>Pitfalls and abstention</h2>
+<ul>
+<li>Threshold choice <em>is</em> the reliability definition: quote it with every
+  MRE/Weibull-equivalent figure (50 % capacity in Runbook 51's case).</li>
+<li>Extrapolating a fitted kinetics law beyond observed ages/stresses,
+  especially power-law exponents &gt; 1, is the classic wear-model failure;
+  flag the observed range beside any remaining-life claim.</li>
+<li>Wiener vs Gamma is a measurement question, not a taste question: noisy
+  readings on a monotone process fitted as Gamma will bias the rate;
+  use the monotonicity diagnostic from Step 1.</li>
+<li>Exact process densities/transitions are equation objects in the manual
+  extraction: TODO / Unverified in source, read them in Cabmodel/manual
+  PDF rather than reconstructing formulae.</li>
+</ul>
+<h2>Runbooks and examples for reference</h2>
+<ul>
+<li>Runbook 24, Modèle de Bertholon et vieillissement 3 phases [Bertholon model and three-phase ageing]:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2024.pdf</li>
+<li>Runbook 29, Exploitation d'un REX à dégradations multiples [Exploiting field returns with multiple degradations]:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2029.pdf</li>
+<li>Runbook 37, Remplacement de matériels non réparables [Replacement of non-repairable items]:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2037.pdf</li>
+<li>Runbook 44, Processus de dégradation stochastique prédictif [Predictive stochastic degradation process]:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2044.pdf</li>
+<li>Runbook 45, Dégradation non linéaire accélérée [Accelerated nonlinear degradation]:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2045.pdf</li>
+<li>Runbook 51, Fiabilité d'une batterie d'accumulateurs [Reliability of a battery pack]:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2051.pdf</li>
+<li>Runbook 53, Plan d'essai accéléré sous dégradation [Accelerated test plan under degradation]:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2053.pdf</li>
+<li>Runbook 70, Usure des composants électroniques [Wear of electronic components]:
+  https://cabinnovation.com/sites/default/files/fichiers/TP%2070.pdf</li>
+</ul>
+<h2>Concept references</h2>
+<p>Background reading (Wikipedia): <a href="https://en.wikipedia.org/wiki/Wear">Wear</a>, <a href="https://en.wikipedia.org/wiki/Tribology">Tribology</a>, <a href="https://en.wikipedia.org/wiki/Fatigue_(material)">Fatigue (material)</a>, <a href="https://en.wikipedia.org/wiki/Paris%27_law">Paris' law</a>, <a href="https://en.wikipedia.org/wiki/Remaining_useful_life">Remaining useful life</a>, <a href="https://en.wikipedia.org/wiki/Prognostics">Prognostics</a>.</p>
+<p>CAB tools pages: <a href="https://www.cabinnovation.com/ingenierie/outils">Engineering tools</a>, <a href="https://cabinnovation.com/logiciels/telechargement_logiciels.html">Software downloads</a>, <a href="https://cabinnovation.com/node/391">CAB Designer product page</a>, <a href="https://www.cabinnovation.com/shop/">CAB Innovation shop</a>.</p></main>
+</body>
+</html>

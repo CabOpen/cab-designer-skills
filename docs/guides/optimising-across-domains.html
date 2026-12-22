@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Optimising across domains (MDO): chaining discipline solvers from Excel</title>
+  <meta name="description" content="Optimising across domains (MDO): chaining discipline solvers from Excel — CAB Designer Skills.">
+  <style>
+    body{font:1.1rem/1.6 system-ui,sans-serif;max-width:76ch;margin:2rem auto;padding:0 1rem}
+    a{color:#075985}pre{overflow:auto;background:#f3f4f6;padding:1rem}code{overflow-wrap:anywhere}
+    nav{border-bottom:1px solid #ccc;padding-bottom:1rem}li{margin:.4rem 0}
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "Optimising across domains (MDO): chaining discipline solvers from Excel", "description": "Optimising across domains (MDO): chaining discipline solvers from Excel \u2014 CAB Designer Skills.", "url": "https://cabopen.github.io/cab-designer-skills/guides/optimising-across-domains.html"}</script>
+</head>
+<body>
+  <nav><a href="../index.html">Overview</a></nav>
+  <main><!--
+Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+<h1>Optimising across domains (MDO): chaining discipline solvers from Excel</h1>
+<h2>Problem and when to use it</h2>
+<p>No single model owns your problem: aerodynamics lives in XFOIL/AVL,
+propulsion in Qprop, availability in GRIF, costs and geometry in your
+spreadsheet. <strong>Multidisciplinary design optimisation (MDO)</strong> is the
+disciplined coupling of those discipline solvers under one optimiser.
+CAB Innovation's technical note NT-CAB-EXT-2026-006 (4 November 2026,
+“Interfaçage de <a href="https://cabinnovation.com/node/391">Cab Designer</a> avec des codes de calcul externes” (Interfacing Cab Designer with external calculation codes)) documents
+the mechanism and four industrial cases; this guide is its operational
+summary. Tools: <code>cab-designer-external-interface</code> (the chaining), with
+<code>cab-designer-optimisation</code>, <code>cab-designer-simulation</code> and
+<code>cab-designer-optimisation-simulation-coupling</code> as the outer loops.
+Concept background: <a href="https://en.wikipedia.org/wiki/Multidisciplinary_design_optimization"><code>Multidisciplinary design optimization</code></a>
+(Wikipedia).</p>
+<h2>The mechanism (sequential protocol)</h2>
+<p>Activation: defined name <code>External_Application = 1</code> in the workbook. The
+first columns of the active sheet are action columns, executed left-to-right
+at <em>every</em> candidate evaluation (and every Monte Carlo draw). The note's
+canonical cycle (§2.1): <code>Calculation All</code> (propagate the <code>DATA</code> vector) →
+preventive <code>Delete</code> of the previous result file → <code>Write</code> inputs/batch →
+blocking <code>LaunchWait</code> → <code>Calculation All</code> → <code>Read</code> results line-by-line →
+<code>Calculation All</code> (parse, constraints, penalised <code>Objective</code>).</p>
+<p>Action primitives (§2.2 of the note, note <code>Delete</code> and the <code>LaunchScript</code>
+spelling are additions beyond the V2 manual's list; treat the note as
+governing for V3 couplings):</p>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Target (line 2)</th>
+<th>Behaviour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Calculation</code></td>
+<td><code>All</code>/<code>Active</code></td>
+<td>full workbook recalculation (<code>Application.CalculateFull</code>)</td>
+</tr>
+<tr>
+<td><code>Delete</code></td>
+<td>full file path</td>
+<td>deletes target before execution, prevents reading a previous iteration's results after a solver crash</td>
+</tr>
+<tr>
+<td><code>Write</code></td>
+<td>full file path</td>
+<td>writes cell contents (lines 3+) as ASCII; stops at first empty cell</td>
+</tr>
+<tr>
+<td><code>Launch</code></td>
+<td>CLI command line</td>
+<td>asynchronous launch</td>
+</tr>
+<tr>
+<td><code>LaunchWait</code> / <code>LaunchScript</code></td>
+<td>full command</td>
+<td>blocking launch until process exit code returns</td>
+</tr>
+<tr>
+<td><code>Wait</code></td>
+<td>seconds</td>
+<td>fixed pause</td>
+</tr>
+<tr>
+<td><code>Read</code></td>
+<td>full file path</td>
+<td>copies result lines into column cells (line 3 onward)</td>
+</tr>
+</tbody>
+</table>
+<h2>The four golden rules (note §7)</h2>
+<ol>
+<li><strong>Type discrete choices rigorously in <code>DATA</code></strong> (<code>Integer</code>/<code>Binary</code>/
+   <code>Alphanumeric</code>). A catalogue choice mistyped as <code>Real</code> gets fractional
+   values (the note's example: profile index 11.01) and meaningless simplex
+   derivatives.</li>
+<li><strong>Delete before every launch</strong>: a <code>Delete</code> column immediately before
+   each <code>LaunchWait</code>/<code>LaunchScript</code>, so a crashed/failed solver leaves the
+   result file absent rather than stale.</li>
+<li><strong>Encapsulate decimals</strong>: on French-locale Windows Excel writes <code>15,0</code>
+   where Fortran/C++/Java solvers demand <code>15.0</code>, wrap every numeric
+   written value as <code>=SUBSTITUTE(value,",",".")</code>.</li>
+<li><strong>Fail with penalised defaults</strong>: batch scripts pre-write aberrant
+   defaults (CD = 999.0, thrust = 0.0, available time = 0.0) to the result
+   file, so a solver failure yields a readable number, the constraint is
+   violated flagrantly, and the 10⁹ penalty rejects the candidate without
+   stopping the optimisation (no <code>#VALUE!</code> crash).</li>
+</ol>
+<h2>Worked architectures (note §§3–6)</h2>
+<ol>
+<li><strong>Drone propeller ↔ Qprop (BEM)</strong>, 6 <code>Real</code> variables (chord/twist at
+   root/mid/tip, parabolic interpolation over 9 stations); minimise shaft
+   power s.t. thrust ≥ 3.5 N, efficiency ≥ 50 %; 9 action columns
+   (<code>Delete</code> → <code>Write</code> propeller/motor/batch → blocking launch → <code>Read</code> 7
+   values → parse via <code>VALUE(SUBSTITUTE(...))</code>). Reported optimum:
+   73.43 W at 3.503 N, η = 71.56 % (initial design was non-feasible).</li>
+<li><strong>Wing ↔ XFOIL → AVL cascade</strong>, 18 columns: XFOIL polars for root and
+   tip profiles (catalogue of 12, discrete <code>Integer</code> indices) → Excel
+   polar fits → AVL 3D (lift, induced drag, pitching moment) → minimise
+   total drag s.t. static margin <code>Cma ≤ −0.05</code> and lift equilibrium.
+   Mixed discrete/continuous search is the point: profile selection and
+   planform geometry in one vector.</li>
+<li><strong>Constellation ↔ GRIF/Moca-RP (stochastic)</strong>, both flags on
+   (<code>External_Application = 1</code>, <code>Optimisation_Simulation_Coupling = 1</code>);
+   CSV parameters in, XML results out (1,956 lines), 10,000 life histories
+   per candidate (~5 s); criterion is a <em>quantile</em> of available time
+   (<code>NORM.INV(0.60; …) / 122,581 h</code>) under a budget quantile constraint,
+   MDO where one discipline is itself a Monte Carlo simulation.</li>
+<li><strong>Market garden ↔ Hector/Ouvretaferme (asynchronous)</strong>, the exception
+   that proves the pattern: no usable API and no external script
+   (<code>External_Application = 0</code>); data flows Hector → Excel (PAC XML import
+   of parcels, historical yields/prices/labour), optimisation/simulation/
+   robust coupling run natively in Excel, and the optimised planting plan
+   is re-imported into Hector by photographing the formatted block (OCR).
+   See <a href="planning-a-market-garden.html">Planning a market garden</a>.</li>
+</ol>
+<h2>Workflow</h2>
+<ol>
+<li>Partition the problem: what stays in Excel (geometry, mass/LCC balances,
+   constraints, parsing) vs. what each external solver owns. Write the
+   coupling order down, sequential columns are explicit, left-to-right,
+   with no automatic fixed-point iteration; if disciplines must iterate to
+   convergence, encode the loop as repeated column groups and say so.</li>
+<li>Declare <code>DATA</code> with rigorous types (Rule 1); bounds from feasibility,
+   not from the solver's defaults.</li>
+<li>Build columns per discipline in dependency order, applying Rules 2–4
+   (Delete → Write → LaunchWait → Read → Calculation) per solver.</li>
+<li>Test one candidate manually end-to-end before optimising: force a
+   solver failure and confirm the penalised-default path (Rule 4), and a
+   locale check on decimals (Rule 3).</li>
+<li>Optimise (or couple, for stochastic disciplines) and budget honestly:
+   the note's timings are ~10 ms (Qprop), ~1.5 s (XFOIL+AVL), ~5 s
+   (GRIF 10 000 histories) <em>per evaluation</em>, evaluations × that cost is
+   your wall-clock.</li>
+</ol>
+<p>Exit condition: retained <code>Init/End</code> vector with every discipline's outputs
+(thrust/efficiency, CL/CD/Cma, availability/cost quantiles) quoted from
+the same evaluation, plus the column chain that produced them.</p>
+<h2>Pitfalls and abstention</h2>
+<ul>
+<li>Sequential chaining is not a coupled solver: convergence of discipline
+  iteration, parallelism and any multi-level decomposition are operator
+  architecture choices, not built-ins, the journal paper presents
+  multi-level (system/discipline) optimisation and compute-farm
+  parallelisation as perspectives, not documented V3 features.</li>
+<li>Batch/token parsing (the note's <code>findstr</code>/<code>for /f</code> extraction) is
+  workbook-specific craft: copy the pattern, then verify token mapping on
+  a known case (Rule 4's defaults make failures visible, not correct).</li>
+<li><code>Delete</code>/<code>LaunchScript</code> spellings come from the 2026 MDO note; the V2
+  manual lists neither. Confirm against your installed V3 build.</li>
+</ul>
+<h2>References</h2>
+<ul>
+<li>Technical note NT-CAB-EXT-2026-006 (MDO external coupling):
+  https://cabinnovation.com/telechargements/notes_techniques/Note_Technique_NT-CAB-EXT-2026-006.pdf</li>
+<li>Technical note V3 (Cab Designer suite overview): 
+  https://cabinnovation.com/telechargements/notes_techniques/Note_Technique_CAB_DESIGNER_v3.pdf</li>
+<li>Downloads page (V3/V4 packages, tech notes): https://cabinnovation.com/logiciels/telechargement_logiciels.html</li>
+<li>Concept: <a href="https://en.wikipedia.org/wiki/Multidisciplinary_design_optimization"><code>Multidisciplinary design optimization</code></a>,
+  <a href="https://en.wikipedia.org/wiki/Systems_engineering">Systems engineering</a> (Wikipedia)</li>
+</ul></main>
+</body>
+</html>
