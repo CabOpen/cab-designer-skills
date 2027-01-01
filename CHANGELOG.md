@@ -10,6 +10,28 @@ correct typographical errors.
 
 [//]: # (begin_release_notes)
 
+# 0.2.0 (2027-01-01)
+
+## Features
+
+- :sparkles: [Documentation] Point all downloads references to the English download page (download.html) and update the English technical-note PDF links. (#6)
+- :sparkles: [Skills] Add English technical-note delta sections and links to the optimisation, simulation, cabtree, supercab, petricab, cabmodel and external-interface skills. (#7)
+- :sparkles: [Guides] Expose the MDO Interface Kit examples and setup in the optimising-across-domains guide and the external-interface chaining reference. (#9)
+- :sparkles: [Skills] Add one sanitised golden example (references/golden-example.md) per tool skill, linked from each skill references. (#10)
+- :sparkles: [Evaluation] Add the compact routing evaluation test suite (evals/routing-evals.jsonl, deterministic runner and pytest suite) for the dependability skill boundaries, wired into lint and CI, with authoring guidance to add cases per boundary change. (#11)
+
+## Bugfixes
+
+- :bug: [Lint] Delegate news fragment validation to the CDS cd-assert-news logic so auto-generated timestamp fragments pass lint. (#14)
+- Dependency upgrade: github-actions-80a42a5a5e (#20261228065307602131926)
+
+## Improved Documentation
+
+- :memo: [Package formats] State module formats per the English technical notes (notes prevail over download-page badges) in README and AGENTS, and record the conflict in KNOWN_ISSUES. (#8)
+- :memo: [Evaluation] Document the routing eval modes explicitly in the runner (validate-only, self-test smoke test, real test via LLM answers or selector) and point the authoring skill at the paste-in prompt. (#12)
+- :memo: [Documentation] Add Skills Directory security badges for every tool-scoped skill in the README catalogue. (#13)
+
+
 # 0.1.0 (2026-12-22)
 
 ## Features
