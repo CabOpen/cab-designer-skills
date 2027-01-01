@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 #
-# Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+# Copyright (C) 2026-2027 CAB Innovation or its affiliates and Contributors. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 #
 """Lint this repository's skills, links and British English prose.
@@ -163,7 +163,11 @@ def check_links_and_prose(path: Path, failures: list[str]) -> None:
         if end != -1:
             prose = prose[end:]
     for number, line in enumerate(prose.splitlines(), 1):
-        if "\u2014" in line:  # em dash: repository style forbids it
+        # The Skills Directory badge alt text is a fixed upstream label, not prose.
+        checked_line = re.sub(
+            r"\[!\[Security: A \u2014 Skills Directory\]\([^)]*(\]\([^)]*\))?", "", line
+        )
+        if "\u2014" in checked_line:  # em dash: repository style forbids it
             failures.append(f"{path}:{number}: em dash in prose; use commas or full sentences")
         for us, uk in US_SPELLINGS.items():
             if re.search(rf"\b{us}\b", line, flags=re.I):

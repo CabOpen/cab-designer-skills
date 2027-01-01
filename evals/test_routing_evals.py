@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 #
-# Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+# Copyright (C) 2026-2027 CAB Innovation or its affiliates and Contributors. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 #
 """Pytest suite for the compact routing evaluation cases.
