@@ -1,0 +1,1 @@
+:sparkles: [Evaluation] Add the compact routing evaluation test suite (evals/routing-evals.jsonl, deterministic runner and pytest suite) for the dependability skill boundaries, wired into lint and CI, with authoring guidance to add cases per boundary change.

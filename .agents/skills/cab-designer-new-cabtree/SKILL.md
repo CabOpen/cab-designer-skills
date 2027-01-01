@@ -14,7 +14,7 @@ New Cabtree quantifies a fault tree (FTA) top-down to a single feared `Top
 Event`: a Boolean structure function over basic events and subsystems,
 solved exactly for repeated events by Shannon pivotal decomposition with
 memoisation, rather than by independent propagation (New Cabtree Manual FR
-§1.1). It is distributed as an Excel `.xlsm` package (downloads page);
+§1.1). It is distributed as a secured standalone add-in `CABTREE.xlam` (English technical note §6; the downloads page badge says `.xlsm`, see the delta section below);
 licence key activation is by e-mail (see [AGENTS.md](https://github.com/CabOpen/cab-designer-skills/blob/main/AGENTS.md)
 precondition notes in the routing doc).
 
@@ -94,7 +94,12 @@ precondition notes in the routing doc).
 - A time-dynamic repairable question framed as a static tree → route to
   Petricab/New Supercab instead of stretching the tree.
 
+## English technical note (delta)
+
+CAB technical note NT-CAB-FTA-2026-007 (17 Nov 2026, [Technical_Note_CABTREE_v1_EN.pdf](https://cabinnovation.com/telechargements/notes_techniques/Technical_Note_CABTREE_v1_EN.pdf)) states the MOCUS default cut-off explicitly as `10⁻¹²` (previously an equation object, TODO / Unverified in source) and gives the exact-evaluation worked values for the emergency-braking case in §5 (exact `Q_TOP = 1.4272×10⁻⁴`; sensor `c` in all retained cut sets, Fussell-Vesely 100%, Birnbaum `3.6140×10⁻²`), usable as an independent cross-check of a reproduction. Distribution formulae are confirmed in the note's §3 table. Distribution is a secured standalone add-in `CABTREE.xlam` (note §6; the downloads page badge says `.xlsm`, see [KNOWN_ISSUES.md](https://github.com/CabOpen/cab-designer-skills/blob/main/KNOWN_ISSUES.md)). Demo: [New Cabtree demo](https://www.youtube.com/watch?v=5v-6HXOiOlw).
+
 ## References
+- [references/golden-example.md](references/golden-example.md), one sanitised fault-tree example (repeated event, inhibitor) with routing rationale and exit-condition artefact.
 
 - [references/gates-distributions-results.md](references/gates-distributions-results.md)
 , gate table, distribution list, sheet map, worked aeronautical annex.

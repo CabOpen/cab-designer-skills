@@ -118,4 +118,4 @@ loss probability, and resource use, each quoted with its simulation count.
 
 Background reading (Wikipedia): [Market garden](https://en.wikipedia.org/wiki/Market_garden), [Agrivoltaics](https://en.wikipedia.org/wiki/Agrivoltaics), [Monte Carlo method](https://en.wikipedia.org/wiki/Monte_Carlo_method), [`Robust optimization`](https://en.wikipedia.org/wiki/Robust_optimization).
 
-CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/download.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).

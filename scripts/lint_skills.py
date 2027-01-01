@@ -224,6 +224,57 @@ def check_news_fragments(failures: list[str]) -> int:
     return count
 
 
+EVAL_SKILL_ALIASES = {
+    "failcab": "cab-designer-new-failcab",
+    "cabtree": "cab-designer-new-cabtree",
+    "supercab": "cab-designer-new-supercab",
+    "petricab": "cab-designer-petricab",
+    "cabmodel": "cab-designer-cabmodel",
+    "dependability": "cab-designer-dependability",
+}
+
+
+def check_routing_evals(failures: list[str]) -> int:
+    """Validate evals/routing-evals.jsonl without importing the runner."""
+    import json
+
+    path = ROOT / "evals" / "routing-evals.jsonl"
+    if not path.exists():
+        failures.append(f"{path}: routing evaluation cases missing")
+        return 0
+    skills_dir = ROOT / ".agents" / "skills"
+    known = {p.name for p in skills_dir.iterdir() if p.is_dir()}
+    count = 0
+    seen_ids: set[str] = set()
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        line = line.strip()
+        if not line:
+            continue
+        count += 1
+        try:
+            case = json.loads(line)
+        except json.JSONDecodeError as exc:
+            failures.append(f"{path}:{number}: invalid JSON: {exc}")
+            continue
+        cid = case.get("id", f"<line {number}>")
+        if cid in seen_ids:
+            failures.append(f"{path}:{number}: duplicate case id {cid!r}")
+        seen_ids.add(cid)
+        for key in ("id", "prompt", "expected_skill", "forbidden_skills", "boundary"):
+            if key not in case:
+                failures.append(f"{path}:{number}: case {cid!r} missing key {key!r}")
+        expected = EVAL_SKILL_ALIASES.get(case.get("expected_skill", ""), case.get("expected_skill", ""))
+        if expected not in known:
+            failures.append(f"{path}:{number}: case {cid!r} unknown expected_skill {case.get('expected_skill')!r}")
+        forbidden = {EVAL_SKILL_ALIASES.get(s, s) for s in case.get("forbidden_skills", [])}
+        for skill in sorted(forbidden):
+            if skill not in known:
+                failures.append(f"{path}:{number}: case {cid!r} unknown forbidden skill {skill!r}")
+        if expected in forbidden:
+            failures.append(f"{path}:{number}: case {cid!r} expected skill is also forbidden")
+    return count
+
+
 def main() -> int:
     failures: list[str] = []
     skill_files = sorted((ROOT / ".agents" / "skills").glob("*/SKILL.md"))
@@ -238,6 +289,7 @@ def main() -> int:
             continue
         check_links_and_prose(md, failures)
     news_count = check_news_fragments(failures)
+    eval_count = check_routing_evals(failures)
     # The skill-creator template is deliberately not a SKILL.md; ensure it parses.
     template = ROOT / ".agents" / "skills" / "skill-creator" / "templates" / "skill-template.md"
     if template.exists() and parse_frontmatter(template.read_text(encoding="utf-8")) is None:
@@ -248,7 +300,7 @@ def main() -> int:
         for failure in failures:
             print(f"  - {failure}")
         return 1
-    print(f"lint_skills: OK ({len(skill_files)} skills, {len(md_files)} Markdown files, {news_count} news fragments checked)")
+    print(f"lint_skills: OK ({len(skill_files)} skills, {len(md_files)} Markdown files, {news_count} news fragments, {eval_count} routing evals checked)")
     return 0
 
 

@@ -103,7 +103,12 @@ draws for non-Markovian laws (§1.1).
 - Missing `PetriEngine.dll` is documented fallback behaviour (VBA solver,
   §1.3), not an error to “fix” by inventing engine settings.
 
+## English technical note (delta)
+
+CAB technical note NT-CAB-RDP-2026-009 (25 Nov 2026, [Technical_Note_PETRICAB_v1_EN.pdf](https://cabinnovation.com/telechargements/notes_techniques/Technical_Note_PETRICAB_v1_EN.pdf)) confirms the hybrid engine (`PetriEngine.dll`, C++/OpenMP, with transparent VBA fallback), the divided-delay rule for `k` tokens (exact for exponential, operational approximation otherwise), and inhibitor arcs typed `INHIBITEUR` blocking at/above a threshold. It also reports a 50-run C++/OpenMP benchmark table; treat timings as vendor benchmarks, not guarantees. Demo: [Petricab demo](https://www.youtube.com/watch?v=XMqQ7wpPnHI).
+
 ## References
+- [references/golden-example.md](references/golden-example.md), one sanitised constellation-logistics example with routing rationale and exit-condition artefact.
 
 - [references/sheets-laws-generators.md](references/sheets-laws-generators.md)
 , sheet map, law table, generator patterns, 1/2 repairable annex.

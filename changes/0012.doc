@@ -1,0 +1,1 @@
+:memo: [Evaluation] Document the routing eval modes explicitly in the runner (validate-only, self-test smoke test, real test via LLM answers or selector) and point the authoring skill at the paste-in prompt.

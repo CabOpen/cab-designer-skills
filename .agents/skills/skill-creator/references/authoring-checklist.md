@@ -50,9 +50,16 @@ before submitting a new or edited skill.
 
 ## Validation and versioning
 
+- [ ] Routing evaluation cases in `evals/routing-evals.jsonl` added or
+      updated for every boundary change (one clean-fit and one
+      boundary-trap case per affected boundary, unique `id`, expected
+      skill never forbidden); `python evals/run_routing_evals.py
+      --self-test` and `python -m pytest evals/ -q` pass.
 - [ ] `python scripts/lint_skills.py` passes (or failures are reported).
-- [ ] Numbered CDS change fragment added under `changes/` in the
-      `NNNN.<type>` format with `:emoji: [Subject] description` content
-      (emoji shortcode matching the type), one per meaningful generic
-      change; intermediate steps folded in, numbers never reused.
+- [ ] One numbered CDS change fragment per distinct change added under
+      `changes/` in the `NNNN.<type>` format with
+      `:emoji: [Subject] description` content (emoji shortcode matching
+      the type), written in British English; never bundle unrelated
+      changes into one fragment, never reuse or overwrite a fragment,
+      numbers never reused.
 - [ ] Report states which checks could not be run, per AGENTS.md.

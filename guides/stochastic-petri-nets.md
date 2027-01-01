@@ -122,4 +122,4 @@ bottleneck place named from mean markings.
 
 Background reading (Wikipedia): [Petri net](https://en.wikipedia.org/wiki/Petri_net), [Monte Carlo method](https://en.wikipedia.org/wiki/Monte_Carlo_method), [Markov chain](https://en.wikipedia.org/wiki/Markov_chain).
 
-CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/download.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).

@@ -125,4 +125,4 @@ model and threshold.
 
 Background reading (Wikipedia): [Importance sampling](https://en.wikipedia.org/wiki/Importance_sampling), [Stratified sampling](https://en.wikipedia.org/wiki/Stratified_sampling), [Extreme value theory](https://en.wikipedia.org/wiki/Extreme_value_theory), [Bayesian network](https://en.wikipedia.org/wiki/Bayesian_network), [Predictive maintenance](https://en.wikipedia.org/wiki/Predictive_maintenance).
 
-CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/download.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).

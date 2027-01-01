@@ -156,4 +156,4 @@ A Bayesian-treatment version of Runbook 60 also exists (linked below).
 
 Background reading (Wikipedia): [Accelerated life testing](https://en.wikipedia.org/wiki/Accelerated_life_testing), [Sensitivity analysis](https://en.wikipedia.org/wiki/Sensitivity_analysis), [Extreme value theory](https://en.wikipedia.org/wiki/Extreme_value_theory), [Importance sampling](https://en.wikipedia.org/wiki/Importance_sampling).
 
-CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/download.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).

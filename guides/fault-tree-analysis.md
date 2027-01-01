@@ -132,4 +132,4 @@ reconstruct them.
 
 Background reading (Wikipedia): [Fault tree analysis](https://en.wikipedia.org/wiki/Fault_tree_analysis), [Reliability engineering](https://en.wikipedia.org/wiki/Reliability_engineering), [Sensitivity analysis](https://en.wikipedia.org/wiki/Sensitivity_analysis).
 
-CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Designer product page](https://cabinnovation.com/node/391), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/download.html), [CAB Designer product page](https://cabinnovation.com/node/391), [CAB Innovation shop](https://www.cabinnovation.com/shop/).

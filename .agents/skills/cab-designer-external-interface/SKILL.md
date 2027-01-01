@@ -92,6 +92,7 @@ are the GRIF software suite (Total) and the free Xfoil software (p. 18).
   none is documented as the interface mechanism (§5.3 is the documented one).
 
 ## References
+- [references/golden-example.md](references/golden-example.md), one sanitised XFOIL/AVL wing example from the MDO Interface Kit, with routing rationale and exit-condition artefact.
 
 - [references/interface-actions.md](references/interface-actions.md), action
   vocabulary, Xfoil column layout, GRIF/`Result_value` pattern.

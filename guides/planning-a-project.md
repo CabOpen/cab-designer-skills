@@ -139,4 +139,4 @@ optimisation affordable (its example: 50 rough / 2000 fine simulations,
 
 Background reading (Wikipedia): [Monte Carlo method](https://en.wikipedia.org/wiki/Monte_Carlo_method), [Genetic algorithm](https://en.wikipedia.org/wiki/Genetic_algorithm), [Scheduling (computing)](https://en.wikipedia.org/wiki/Scheduling_(computing)), [`Robust optimization`](https://en.wikipedia.org/wiki/Robust_optimization).
 
-CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/download.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).

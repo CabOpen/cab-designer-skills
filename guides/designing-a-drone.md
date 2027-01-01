@@ -106,4 +106,4 @@ the simulations-per-evaluation setting that produced them.
 
 Background reading (Wikipedia): [Genetic algorithm](https://en.wikipedia.org/wiki/Genetic_algorithm), [Nelder–Mead method](https://en.wikipedia.org/wiki/Nelder%E2%80%93Mead_method), [Monte Carlo method](https://en.wikipedia.org/wiki/Monte_Carlo_method).
 
-CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Designer product page](https://cabinnovation.com/node/391), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/download.html), [CAB Designer product page](https://cabinnovation.com/node/391), [CAB Innovation shop](https://www.cabinnovation.com/shop/).

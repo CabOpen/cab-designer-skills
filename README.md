@@ -53,13 +53,13 @@ which constraints and uncertainties) rather than into tool mechanics.
 ## What Cab Designer gives you
 
 Cab Designer is distributed as Excel packages from the
-[downloads page](https://cabinnovation.com/logiciels/telechargement_logiciels.html):
-the **V3 complete suite** (`.xlsm`), which integrates the dependability
+[downloads page](https://cabinnovation.com/logiciels/download.html):
+the **V3 complete suite** (the `Designer.xlam` add-in), which integrates the dependability
 modules listed below, New Cabtree, New Supercab, Petricab and Cabmodel;
 a **preliminary V4** that additionally integrates New Failcab natively
 (those five core skills were grounded in the V2 manual and updated with
 V3 deltas, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)); and each
-module standalone. Licence keys are sent by e-mail separately, and macro
+module standalone. Licence keys are sent by e-mail separately, downloads may arrive extensionless or blocked (rename to `.zip`, then unzip), the standalone dependability modules ship as secured `.xlam` add-ins or workbooks per their technical notes (the downloads page badges say `.xlsm`; where they differ, the technical notes prevail, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)), and macro
 files must be unblocked before use. A licence (several editions are
 offered) can be bought from CAB Innovation's
 [shop](https://www.cabinnovation.com/shop/), this repository contains no
@@ -185,7 +185,7 @@ presentations behind these skills are © CAB Innovation and are **not**
 redistributed here, maintainers keep working copies locally only. The
 public source of truth is the
 [CAB Designer product page](https://cabinnovation.com/node/391) and the
-[downloads page](https://cabinnovation.com/logiciels/telechargement_logiciels.html).
+[downloads page](https://cabinnovation.com/logiciels/download.html).
 
 ## Contributing
 

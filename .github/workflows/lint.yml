@@ -21,11 +21,15 @@ jobs:
       - name: Install lint and CDS tooling
         run: |
           python -m pip install --upgrade pip
-          python -m pip install pyyaml continuous-delivery-scripts
+          python -m pip install pyyaml continuous-delivery-scripts pytest
       - name: Validate CDS project configuration
         run: cd-check-project-config
       - name: Lint skills (frontmatter, scope, sections, links, British English)
         run: python scripts/lint_skills.py
+      - name: Routing evaluation cases (validate file and self-test selector)
+        run: |
+          python evals/run_routing_evals.py --self-test
+          python -m pytest evals/ -q
       # cd-license-files inserts its header above SKILL.md frontmatter,
       # which would break skill parsing; restore those files after the run
       # (their licences are covered by the repository LICENSE), then fail

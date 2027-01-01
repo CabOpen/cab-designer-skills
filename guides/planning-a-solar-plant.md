@@ -117,4 +117,4 @@ the sources, so mark any such study's agronomy model as operator-supplied.
 
 Background reading (Wikipedia): [Concentrated solar power](https://en.wikipedia.org/wiki/Concentrated_solar_power), [Solar power plant](https://en.wikipedia.org/wiki/Solar_power_plant), [Monte Carlo method](https://en.wikipedia.org/wiki/Monte_Carlo_method).
 
-CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/download.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).

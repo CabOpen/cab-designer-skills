@@ -110,4 +110,4 @@ the analytic-vs-simulation gap where both exist.
 
 Background reading (Wikipedia): [Reliability engineering](https://en.wikipedia.org/wiki/Reliability_engineering), [Petri net](https://en.wikipedia.org/wiki/Petri_net), [Markov chain](https://en.wikipedia.org/wiki/Markov_chain), [Systems engineering](https://en.wikipedia.org/wiki/Systems_engineering).
 
-CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/download.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).

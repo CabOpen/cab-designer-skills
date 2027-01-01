@@ -130,4 +130,4 @@ grouping stated, switching/repair assumptions explicit.
 
 Background reading (Wikipedia): [Markov chain](https://en.wikipedia.org/wiki/Markov_chain), [Reliability engineering](https://en.wikipedia.org/wiki/Reliability_engineering).
 
-CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Designer product page](https://cabinnovation.com/node/391), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/download.html), [CAB Designer product page](https://cabinnovation.com/node/391), [CAB Innovation shop](https://www.cabinnovation.com/shop/).

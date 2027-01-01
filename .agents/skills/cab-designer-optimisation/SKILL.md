@@ -96,7 +96,12 @@ by constraints `Ci(x, y…) ≥ 0`.
   invent values (the presentation's "< 100 spreadsheet parameters",
   slide 13, is not stated in the manual).
 
+## English technical note (delta)
+
+CAB technical note NT-CAB-OPT-2026-011 (25 Nov 2026, [Technical_Note_CAB_DESIGNER_v3_EN.pdf](https://cabinnovation.com/telechargements/notes_techniques/Technical_Note_CAB_DESIGNER_v3_EN.pdf)) restates this skill's engine and adds wording worth knowing: the objective is written `Φ(X) = s · f(X) + Penalty(X)` with `s = +1` (maximise) or `−1` (minimise); simplex generations, steps and activation frequency (%) are configurable; and the nine reference cases (§5) include a worked MLE/Wiener identification (log-likelihood 34.126, automatic 90% intervals) and a stochastic inventory case claiming “>20× speedup”. Distributions remain the V2/V3 manuals: where the note and a manual differ, record both readings (see [KNOWN_ISSUES.md](https://github.com/CabOpen/cab-designer-skills/blob/main/KNOWN_ISSUES.md)). Demo video: [Cab Designer demo](https://www.youtube.com/watch?v=mCoWQQQQ6gs) on the [downloads page](https://cabinnovation.com/logiciels/download.html).
+
 ## References
+- [references/golden-example.md](references/golden-example.md), one sanitised deterministic-optimisation example with routing rationale and exit-condition artefact.
 
 - [references/parameters-criteria-constraints.md](references/parameters-criteria-constraints.md)
 , the eight parameter types, worked `Objective` formula, penalty/barrier maths.

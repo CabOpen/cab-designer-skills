@@ -103,7 +103,12 @@ formulae.
 - Exact solver settings (scaling counts, series order beyond “20 to 25”)
   are partially lost: TODO / Unverified in source, §1.2.
 
+## English technical note (delta)
+
+CAB technical note NT-CAB-MKV-2026-008, v1.1 (14 Dec 2026, [Technical_Note_SUPERCAB_v1.1_EN.pdf](https://cabinnovation.com/telechargements/notes_techniques/Technical_Note_SUPERCAB_v1.1_EN.pdf)) restates the scaling-and-squaring transient solver (20–25 order Taylor series) and the `m/N + S` redundancy-with-stock model, including the fallback to direct on-site repair when `S = 0` and `TAT = 0`. Distribution is a secured standalone workbook (note §6; the downloads page badge says `.xlsm`, see [KNOWN_ISSUES.md](https://github.com/CabOpen/cab-designer-skills/blob/main/KNOWN_ISSUES.md)). Demo: [New Supercab demo](https://www.youtube.com/watch?v=KELTWwib-Wg).
+
 ## References
+- [references/golden-example.md](references/golden-example.md), one sanitised m/N + S architecture example with routing rationale and exit-condition artefact.
 
 - [references/udf-library.md](references/udf-library.md), UDF signatures,
   sheet roles, hydraulic-generation worked example (values as documented).

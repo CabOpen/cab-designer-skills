@@ -113,4 +113,4 @@ the formalism (Markov rates vs Petro mean availability) that produced it.
 
 Background reading (Wikipedia): [Predictive maintenance](https://en.wikipedia.org/wiki/Predictive_maintenance), [Reliability engineering](https://en.wikipedia.org/wiki/Reliability_engineering), [Markov chain](https://en.wikipedia.org/wiki/Markov_chain).
 
-CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Designer product page](https://cabinnovation.com/node/391), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/download.html), [CAB Designer product page](https://cabinnovation.com/node/391), [CAB Innovation shop](https://www.cabinnovation.com/shop/).

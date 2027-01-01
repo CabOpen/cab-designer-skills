@@ -124,4 +124,4 @@ every constraint's margin, and the list of parameters deliberately *fixed*
 
 Background reading (Wikipedia): [Design of experiments](https://en.wikipedia.org/wiki/Design_of_experiments), [Genetic algorithm](https://en.wikipedia.org/wiki/Genetic_algorithm), [Sensitivity analysis](https://en.wikipedia.org/wiki/Sensitivity_analysis).
 
-CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/download.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
