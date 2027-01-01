@@ -117,26 +117,30 @@ and Detect secrets checks. Dependabot itself is configured in
 
 ## Releases
 
-Record each meaningful, generic change as one numbered fragment under
+Record each meaningful, generic change as one fragment under
 `changes/`, and fold intermediate steps (renames, terminology sweeps,
 single-guide additions) into the generic fragment they belong to rather
-than fragmenting every edit. Fragment format (enforced by
-`lint_skills.py`):
+than fragmenting every edit. Manually authored fragments use a numbered
+name; validation is delegated to the CDS `cd-assert-news` logic
+(`validate_news_file` in `lint_skills.py`), which requires a
+`<digits>.<type>` name and a non-empty single-line content.
 
-- **Name:** `NNNN.<type>`, the next unused four-digit sequence number
-  (zero-padded, never reused) plus the Towncrier/CDS type (`major`,
-  `feature`, `bugfix`, `doc`, `removal`, `misc`) that drives versioning.
-- **Content:** one line, `:emoji: [Subject] description`, with the emoji
-  shortcode matching the type (`major` → `:boom:`, `feature` → `:sparkles:`,
+- **Name:** manually authored fragments use `NNNN.<type>`, the next
+  unused four-digit sequence number (zero-padded, never reused) plus the
+  Towncrier/CDS type (`major`, `feature`, `bugfix`, `doc`, `removal`,
+  `misc`) that drives versioning. CDS auto-generated fragments use a
+  timestamp name and are accepted as generated.
+- **Content:** one line. The convention for manually authored fragments
+  is `:emoji: [Subject] description`, with the emoji shortcode matching
+  the type (`major` → `:boom:`, `feature` → `:sparkles:`,
   `bugfix` → `:bug:`, `doc` → `:memo:`, `removal` → `:wastebasket:`,
   `misc` → `:gear:`), a short bracketed subject (`[Skills]`, `[Guides]`,
   `[Automation]`, `[Terminology]`, …) and a British English description
   of the user-visible effect, for example
   `:sparkles: [Skills] Add the CAB Designer agent skill catalogue`.
 
-If `cd-create-news-file` is used to draft a fragment, renumber and
-reformat its output to the above before committing; likewise renumber
-and reformat any fragment auto-generated for a Dependabot update.
+Do not rename or reformat a CDS-generated fragment solely to satisfy a
+local name pattern; `lint_skills.py` applies the CDS rules.
 Preview the version with `cd-determine-version --release-type release`,
 then dispatch the Release workflow. CDS generates the changelog entry in
 `CHANGELOG.md`, bumps `version.properties` and tags `v<version>`.

@@ -177,54 +177,31 @@ def check_links_and_prose(path: Path, failures: list[str]) -> None:
                 )
 
 
-NEWS_TYPES = {
-    "major": "boom",
-    "feature": "sparkles",
-    "bugfix": "bug",
-    "doc": "memo",
-    "removal": "wastebasket",
-    "misc": "gear",
-}
-NEWS_NAME_RE = re.compile(r"^(\d{4})\.(major|feature|bugfix|doc|removal|misc)$")
-NEWS_LINE_RE = re.compile(r"^:([a-z_]+): \[([^\]]+)\] (\S.*)$")
-
-
 def check_news_fragments(failures: list[str]) -> int:
-    """Each changes/ fragment is NNNN.<type> with ':emoji: [subject] text' (shortcode)."""
+    """Validate changes/ fragments using the CDS cd-assert-news logic.
+
+    The format rules (file name and single-line content) are defined by
+    continuous-delivery-scripts, not here: CDS auto-generated fragments
+    use a timestamp name (for example 20261228065307602131926.bugfix) and
+    must pass, so they are not rechecked against a local NNNN pattern.
+    """
+    try:
+        from continuous_delivery_scripts.assert_news import validate_news_file
+    except ImportError as exc:
+        failures.append(
+            "continuous-delivery-scripts is required to validate news fragments "
+            f"(cd-assert-news logic): {exc}"
+        )
+        return 0
     count = 0
-    seen: dict[str, str] = {}
     for path in sorted((ROOT / "changes").iterdir()):
         if path.name == ".keep" or not path.is_file():
             continue
         count += 1
-        match = NEWS_NAME_RE.match(path.name)
-        if not match:
-            failures.append(
-                f"{path}: news fragment name must be NNNN.<type> "
-                f"({'|'.join(NEWS_TYPES)}), for example 0006.feature"
-            )
-            continue
-        number, kind = match.groups()
-        if number in seen:
-            failures.append(f"{path}: duplicate news fragment number {number} (also {seen[number]})")
-        seen[number] = path.name
-        lines = [line for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
-        if not lines:
-            failures.append(f"{path}: news fragment is empty")
-            continue
-        line_match = NEWS_LINE_RE.match(lines[0].strip())
-        if not line_match:
-            failures.append(
-                f"{path}: first line must be ':emoji: [subject] description' "
-                "(emoji shortcode), for example ':sparkles: [Skills] Add …'"
-            )
-        elif line_match.group(1) != NEWS_TYPES[kind]:
-            failures.append(
-                f"{path}: emoji shortcode :{line_match.group(1)}: does not match type "
-                f"'{kind}' (expected :{NEWS_TYPES[kind]}:)"
-            )
-        if "\u2014" in lines[0]:
-            failures.append(f"{path}: em dash in news fragment; use commas or full sentences")
+        try:
+            validate_news_file(path)
+        except Exception as exc:  # CDS raises ValueError/OSError with the reason
+            failures.append(f"{path}: {exc}")
     return count
 
 
