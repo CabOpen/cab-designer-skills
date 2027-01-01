@@ -169,8 +169,9 @@ source PDFs (see the licence note on the
 
 ### Change fragment format
 
-- **Name:** `NNNN.<type>` under `changes/`, where `NNNN` is the next
-  unused four-digit sequence number (zero-padded, never reused) and
+- **Name:** manually authored fragments use `NNNN.<type>` under
+  `changes/`, where `NNNN` is the next unused four-digit sequence number
+  (zero-padded, never reused), and
   `<type>` is the Towncrier/CDS type that drives versioning: `major`,
   `feature`, `bugfix`, `doc`, `removal` or `misc`.
 - **Content:** a single line, `:emoji: [Subject] description`, where the
@@ -181,11 +182,12 @@ source PDFs (see the licence note on the
   `[Automation]`, `[Terminology]`), followed by a description of the
   user-visible effect in British English. Example:
   `:sparkles: [Guides] Add a use-case guide for stress testing`.
-- `scripts/lint_skills.py` enforces name, emoji and content format, so a
-  fragment produced by `cd-create-news-file` or auto-generated for a
-  Dependabot update must be renamed and rewritten to this format before
-  merge (if `cd-create-news-file` is used to draft content, renumber and
-  reformat its output as above).
+- `scripts/lint_skills.py` delegates news fragment validation to the CDS
+  `cd-assert-news` logic (`validate_news_file`), so a fragment produced
+  by `cd-create-news-file` or auto-generated for a Dependabot update,
+  with a CDS timestamp name and generated content, must not be renamed
+  or rewritten solely for lint. Manually authored fragments should
+  still follow the format above.
 
 References: [AGENTS.md](https://github.com/CabOpen/cab-designer-skills/blob/main/AGENTS.md),
 [CAB Designer product page](https://cabinnovation.com/node/391) and

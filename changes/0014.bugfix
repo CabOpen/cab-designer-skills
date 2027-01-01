@@ -1,0 +1,1 @@
+:bug: [Lint] Delegate news fragment validation to the CDS cd-assert-news logic so auto-generated timestamp fragments pass lint.
