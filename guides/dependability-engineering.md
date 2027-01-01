@@ -119,4 +119,4 @@ cross-check by simulation, act on the dominant cut set or mode.
 
 Background reading (Wikipedia): [Reliability engineering](https://en.wikipedia.org/wiki/Reliability_engineering), [Failure mode and effects analysis](https://en.wikipedia.org/wiki/Failure_mode_and_effects_analysis), [Fault tree analysis](https://en.wikipedia.org/wiki/Fault_tree_analysis), [Markov chain](https://en.wikipedia.org/wiki/Markov_chain), [Petri net](https://en.wikipedia.org/wiki/Petri_net).
 
-CAB tools pages: [CAB Designer product page](https://cabinnovation.com/node/391), [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+CAB tools pages: [CAB Designer product page](https://cabinnovation.com/node/391), [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/download.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).

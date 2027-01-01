@@ -109,6 +109,7 @@ complex database is needed (§2.1).
   TODO / Unverified in source: read it from the generated column.
 
 ## References
+- [references/golden-example.md](references/golden-example.md), one sanitised worksheet example with routing rationale and exit-condition artefact.
 
 - [references/formats-databases-filters.md](references/formats-databases-filters.md)
 , format catalogue, Pi_E table, database volumes, filter grammar, annexes.

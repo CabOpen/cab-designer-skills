@@ -62,6 +62,9 @@ metadata:
    agent-prepared workbook), see [AGENTS.md](https://github.com/CabOpen/cab-designer-skills/blob/main/AGENTS.md).
 4. **Inputs and outputs**, named tables, defined names and cells by their
    exact upstream names.
+5. **Routing evaluation cases** (shared suite, see step 3 below under
+   Validate): add or update cases in `evals/routing-evals.jsonl` whenever
+   a skill's "when to use / when not to use" boundary changes.
 5. **Failure modes and abstention**, what to do when a run stalls, a name is
    missing, or the manual is silent; the exact `TODO / Unverified in source`
    wording and the document/section to confirm.
@@ -135,11 +138,34 @@ source PDFs (see the licence note on the
    required sections, relative links, British-English prose outside code.
 2. Update [TOOL-ROUTING.md](https://github.com/CabOpen/cab-designer-skills/blob/main/TOOL-ROUTING.md) and the README
    catalogue if boundaries changed.
-3. Add **one numbered CDS change fragment per meaningful, generic change**
-   under `changes/`, following the format below. Fold intermediate steps
-   (renames, terminology sweeps, per-guide additions) into the generic
-   fragment for the change they belong to, rather than fragmenting every
-   edit; never reuse an existing fragment's number for a new change.
+3. **Maintain the routing evaluation suite** in `evals/routing-evals.jsonl`
+   (one compact JSON object per line: `id`, `prompt`, `expected_skill`,
+   `forbidden_skills`, `boundary`). Whenever a skill's routing boundary
+   changes (new skill, widened/narrowed "when to use", a neighbouring
+   tool added), add at least one clean-fit case and one boundary-trap
+   case for the affected boundary, using the existing short ids
+   (`failcab`, `cabtree`, `supercab`, `petricab`, `cabmodel`,
+   `cab-designer-dependability`) and a fresh unique `id`. Run
+   `python evals/run_routing_evals.py --self-test` and
+   `python -m pytest evals/ -q`; both must pass before submitting. A
+   live-router score is a REAL test and must never be confused with the
+   self-test: paste the prompt from
+   `python evals/run_routing_evals.py --print-prompt` into the model
+   under test, save its JSON reply, and score it with
+   `python evals/run_routing_evals.py --answers <file>` (or
+   `ROUTING_SELECTOR=module:function` under pytest). The runner's
+   docstring documents all three modes (validate-only, self-test
+   smoke test, real test); read it before trusting a score.
+4. Add **one numbered CDS change fragment per distinct change** under
+   `changes/`, following the format below: one file per change, never
+   bundle unrelated changes into a single fragment, and never reuse or
+   overwrite an existing fragment (a new change always gets the next
+   unused number). A change that touches several areas is still one
+   change if it has one user-visible effect; link or rename sweeps that
+   ride along with a content change belong to that change's fragment.
+   Write every fragment's subject and description in British English
+   (*optimisation*, *sanitised*, *behaviour*), preserving upstream
+   identifiers verbatim where they must be quoted.
 
 ### Change fragment format
 

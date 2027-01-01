@@ -8,6 +8,10 @@ Current limitations and source conflicts affecting users of the skills.
 Each skill repeats the items that affect it as
 `TODO / Unverified in source`.
 
+## Downloads page badges versus technical notes (package formats)
+
+The English [downloads page](https://cabinnovation.com/logiciels/download.html) labels every package `.xlsm`, while the linked English technical notes state different formats: Cab Designer V3 is the `Designer.xlam` add-in (NT-CAB-OPT-2026-011 §6), New Cabtree is a secured standalone add-in `CABTREE.xlam` (NT-CAB-FTA-2026-007 §6), New Supercab v1.1, Petricab and Cabmodel are secured standalone workbooks (NT-CAB-MKV-2026-008 §6, NT-CAB-RDP-2026-009 §5, NT-CAB-MOD-2026-010 §6), and V4 ships as a preliminary zip with New Failcab integrated (NT-CAB-FMEA-2026-008 §6). This repository follows the technical notes; both readings are recorded here and in the affected skills.
+
 ## Suite behaviour not documented in the sources
 
 - **No headless/CLI mode.** [Cab Designer](https://cabinnovation.com/node/391) V2/V3 is driven from Excel GUI

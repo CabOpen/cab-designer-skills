@@ -152,4 +152,4 @@ its acceleration laws named, and (if designing tests) the optimised plan.
 
 Background reading (Wikipedia): [Accelerated life testing](https://en.wikipedia.org/wiki/Accelerated_life_testing), [Weibull distribution](https://en.wikipedia.org/wiki/Weibull_distribution), [Design of experiments](https://en.wikipedia.org/wiki/Design_of_experiments).
 
-CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Designer product page](https://cabinnovation.com/node/391), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/download.html), [CAB Designer product page](https://cabinnovation.com/node/391), [CAB Innovation shop](https://www.cabinnovation.com/shop/).

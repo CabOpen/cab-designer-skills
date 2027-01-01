@@ -25,7 +25,7 @@ harness-agnostic.
   confidentialité > Paramètres des macros > Activer les macros VBA) and the
   install folder added under Trusted Locations (Emplacements approuvés),
   subfolders approved (V3 §1.2).
-- Downloaded packages (`.zip` → `.xlsm`): unblock the file (right-click >
+- Downloaded packages (`.zip` archives; module formats per the English technical notes, the downloads page badges say `.xlsm`, notes prevail): unblock the file (right-click >
   Properties > Unblock; on a French UI: Propriétés > Débloquer) before first
   use (downloads page).
 - A Cab Designer licence, bought from CAB Innovation's shop
@@ -34,7 +34,8 @@ harness-agnostic.
   the working language (Français/English/Español) at the welcome dialog
   (V3 §1.3, downloads page). V2 used `Designer.xlam`; V3/modules are `.xlsm`.
 - An examples/demo workbook to sanity-check reproduction before trusting a
-  new model (Examples command, “General” menu).
+  new model (Examples command, “General” menu). Vendor demo videos and the
+  MDO Interface Kit workbooks are linked from the downloads page.
 
 ## Getting the skills into your study project
 
@@ -109,7 +110,7 @@ cases in [guides/index.md](guides/index.md). In short:
 1. The sole source of truth for CAB Designer Suite behaviour is the CAB
    Innovation documentation, the V2 manuals (EN/FR) and V.2
    presentation (cabinnovation.com/node/391), the downloads page
-   (cabinnovation.com/logiciels/telechargement_logiciels.html, V3/V4
+   (cabinnovation.com/logiciels/download.html, V3/V4
    composition, licence activation), the supplied French manuals for
    Cab Designer V3, Cabmodel, New Cabtree, New Failcab, Petricab and New
    Supercab, and the runbooks and examples linked from the guides.

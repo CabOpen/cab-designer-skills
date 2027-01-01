@@ -102,4 +102,4 @@ availabilities not multiplied into AEP without stating the coupling step.
 
 Background reading (Wikipedia): [Wind farm](https://en.wikipedia.org/wiki/Wind_farm), [Weibull distribution](https://en.wikipedia.org/wiki/Weibull_distribution), [Monte Carlo method](https://en.wikipedia.org/wiki/Monte_Carlo_method).
 
-CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/download.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).

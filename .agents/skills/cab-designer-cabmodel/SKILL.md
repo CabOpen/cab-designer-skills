@@ -107,7 +107,17 @@ transcription.
   TODO / Unverified in source, never reconstruct them from memory; cite the
   section and read values in the workbook/manual PDF.
 
+## English technical note (delta)
+
+CAB technical note NT-CAB-MOD-2026-010 (25 Nov 2026, [Technical_Note_CABMODEL_v1_EN.pdf](https://cabinnovation.com/telechargements/notes_techniques/Technical_Note_CABMODEL_v1_EN.pdf)) and the RAMS working-group presentation ([Modelisations_Taux_Defaillance_Non_Constant_Cabmodel.pdf](https://cabinnovation.com/telechargements/notes_techniques/Modelisations_Taux_Defaillance_Non_Constant_Cabmodel.pdf), 16 slides, French) add four deltas to the manual-based workflow:
+
+- **Norris-Landzberg + Ramp** is a seventh acceleration variant, `FA_NL_Ramp = FA_NL × [(dT/dt)_stress / (dT/dt)_use]^p_ramp`, for ramp-rate-sensitive thermal shocks.
+- The Wiener-process first-passage reliability is computed by built-in Monte Carlo with **1,500 replicates** (vendor-stated), where Gamma and inverse-Gaussian conversions are analytical.
+- Automatic monotonicity diagnostics classify increments as strictly monotone, quasi-monotone (≤5% reversal) or non-monotone, guiding process choice before fitting.
+- The presentation frames the residual-life result as predictive maintenance: from a measured degradation `z₀`, `MRE = ∫ R(u | z₀) du`, with the equivalent Weibull `(β_eq, η_eq, R²)` made directly injectable into fault-tree and Petri-net studies, replacing a constant failure rate summed over a series system with the product of time-dependent reliabilities. Demo: [Cabmodel demo](https://www.youtube.com/watch?v=6rplvJXccN0).
+
 ## References
+- [references/golden-example.md](references/golden-example.md), one sanitised ALT fitting example with routing rationale and exit-condition artefact.
 
 - [references/models-acceleration-metrics.md](references/models-acceleration-metrics.md)
 , model catalogue, acceleration library, B-metrics, neural architectures

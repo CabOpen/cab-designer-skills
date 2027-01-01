@@ -121,4 +121,4 @@ uses.
 
 Background reading (Wikipedia): [Monte Carlo method](https://en.wikipedia.org/wiki/Monte_Carlo_method), [Importance sampling](https://en.wikipedia.org/wiki/Importance_sampling), [Stratified sampling](https://en.wikipedia.org/wiki/Stratified_sampling), [Latin hypercube sampling](https://en.wikipedia.org/wiki/Latin_hypercube_sampling), [Extreme value theory](https://en.wikipedia.org/wiki/Extreme_value_theory).
 
-CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/download.html), [CAB Innovation shop](https://www.cabinnovation.com/shop/).

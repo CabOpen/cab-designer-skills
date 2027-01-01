@@ -53,13 +53,13 @@ which constraints and uncertainties) rather than into tool mechanics.
 ## What Cab Designer gives you
 
 Cab Designer is distributed as Excel packages from the
-[downloads page](https://cabinnovation.com/logiciels/telechargement_logiciels.html):
-the **V3 complete suite** (`.xlsm`), which integrates the dependability
+[downloads page](https://cabinnovation.com/logiciels/download.html):
+the **V3 complete suite** (the `Designer.xlam` add-in), which integrates the dependability
 modules listed below, New Cabtree, New Supercab, Petricab and Cabmodel;
 a **preliminary V4** that additionally integrates New Failcab natively
 (those five core skills were grounded in the V2 manual and updated with
 V3 deltas, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)); and each
-module standalone. Licence keys are sent by e-mail separately, and macro
+module standalone. Licence keys are sent by e-mail separately, downloads may arrive extensionless or blocked (rename to `.zip`, then unzip), the standalone dependability modules ship as secured `.xlam` add-ins or workbooks per their technical notes (the downloads page badges say `.xlsm`; where they differ, the technical notes prevail, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)), and macro
 files must be unblocked before use. A licence (several editions are
 offered) can be bought from CAB Innovation's
 [shop](https://www.cabinnovation.com/shop/), this repository contains no
@@ -99,21 +99,21 @@ safety and reliability modules (and the umbrella that routes between
 them); and one **repo-scoped** skill teaches contributors how to extend
 this catalogue itself.
 
-| Skill | Scope | Use it for |
-| --- | --- | --- |
-| [cab-designer-optimisation](.agents/skills/cab-designer-optimisation/SKILL.md) | `tool` | Maximise/minimise a criterion under constraints; maximum-likelihood adjustment |
-| [cab-designer-simulation](.agents/skills/cab-designer-simulation/SKILL.md) | `tool` | Monte Carlo distributions of calculation results |
-| [cab-designer-optimisation-simulation-coupling](.agents/skills/cab-designer-optimisation-simulation-coupling/SKILL.md) | `tool` | Optimise a simulation result directly |
-| [cab-designer-external-interface](.agents/skills/cab-designer-external-interface/SKILL.md) | `tool` | Couple Windows calculation software via files and batch launch, the MDO chaining mechanism |
-| [cab-designer-assessment-and-curves](.agents/skills/cab-designer-assessment-and-curves/SKILL.md) | `tool` | Evaluate one configuration; plot 2D/3D performance curves |
-| [cab-designer-design-of-experiments](.agents/skills/cab-designer-design-of-experiments/SKILL.md) | `tool` | Experiment-plan optimisation: D-optimal/mixture designs, sensitivity sequences, response-surface fitting |
-| [cab-designer-dependability](.agents/skills/cab-designer-dependability/SKILL.md) | `tool` | Umbrella dependability framing: identify → quantify → cross-check → act across the methods below |
-| [cab-designer-new-failcab](.agents/skills/cab-designer-new-failcab/SKILL.md) | `tool` | APR (5 guide words) and FMECA/FMEA (CEI 812, MIL-STD-1629A, Automobile IPR), Fault database enrichment, AND/OR filtering |
-| [cab-designer-new-cabtree](.agents/skills/cab-designer-new-cabtree/SKILL.md) | `tool` | Fault trees (CEI 61025): Top Event, MOCUS minimal cut sets, Birnbaum/Fussell-Vesely |
-| [cab-designer-new-supercab](.agents/skills/cab-designer-new-supercab/SKILL.md) | `tool` | Markov chains and architectures: transient/stationary solvers, redundancy UDFs |
-| [cab-designer-petricab](.agents/skills/cab-designer-petricab/SKILL.md) | `tool` | Stochastic Petri nets: timed discrete-event simulation, mean availability, generators |
-| [cab-designer-cabmodel](.agents/skills/cab-designer-cabmodel/SKILL.md) | `tool` | Fit reliability/degradation laws to ALT/REX data (MLE, acceleration laws, AIC/BIC, Fisher CIs); neural metamodels |
-| [skill-creator](.agents/skills/skill-creator/SKILL.md) | `repo` | Authoring and validating new skills in this repository (contributors only) |
+| Skill | Scope | Use it for | Security |
+| --- | --- | --- | --- |
+| [cab-designer-optimisation](.agents/skills/cab-designer-optimisation/SKILL.md) | `tool` | Maximise/minimise a criterion under constraints; maximum-likelihood adjustment | [![Security: A — Skills Directory](https://www.skillsdirectory.com/api/skills/cabopen-cab-designer-optimisation/badge)](https://www.skillsdirectory.com/skills/cabopen-cab-designer-optimisation) |
+| [cab-designer-simulation](.agents/skills/cab-designer-simulation/SKILL.md) | `tool` | Monte Carlo distributions of calculation results | [![Security: A — Skills Directory](https://www.skillsdirectory.com/api/skills/cabopen-cab-designer-simulation/badge)](https://www.skillsdirectory.com/skills/cabopen-cab-designer-simulation) |
+| [cab-designer-optimisation-simulation-coupling](.agents/skills/cab-designer-optimisation-simulation-coupling/SKILL.md) | `tool` | Optimise a simulation result directly | [![Security: A — Skills Directory](https://www.skillsdirectory.com/api/skills/cabopen-cab-designer-optimisation-simulation-coupling/badge)](https://www.skillsdirectory.com/skills/cabopen-cab-designer-optimisation-simulation-coupling) |
+| [cab-designer-external-interface](.agents/skills/cab-designer-external-interface/SKILL.md) | `tool` | Couple Windows calculation software via files and batch launch, the MDO chaining mechanism | [![Security: A — Skills Directory](https://www.skillsdirectory.com/api/skills/cabopen-cab-designer-external-interface/badge)](https://www.skillsdirectory.com/skills/cabopen-cab-designer-external-interface) |
+| [cab-designer-assessment-and-curves](.agents/skills/cab-designer-assessment-and-curves/SKILL.md) | `tool` | Evaluate one configuration; plot 2D/3D performance curves | [![Security: A — Skills Directory](https://www.skillsdirectory.com/api/skills/cabopen-cab-designer-assessment-and-curves/badge)](https://www.skillsdirectory.com/skills/cabopen-cab-designer-assessment-and-curves) |
+| [cab-designer-design-of-experiments](.agents/skills/cab-designer-design-of-experiments/SKILL.md) | `tool` | Experiment-plan optimisation: D-optimal/mixture designs, sensitivity sequences, response-surface fitting | [![Security: A — Skills Directory](https://www.skillsdirectory.com/api/skills/cabopen-cab-designer-design-of-experiments/badge)](https://www.skillsdirectory.com/skills/cabopen-cab-designer-design-of-experiments) |
+| [cab-designer-dependability](.agents/skills/cab-designer-dependability/SKILL.md) | `tool` | Umbrella dependability framing: identify → quantify → cross-check → act across the methods below | [![Security: A — Skills Directory](https://www.skillsdirectory.com/api/skills/cabopen-cab-designer-dependability/badge)](https://www.skillsdirectory.com/skills/cabopen-cab-designer-dependability) |
+| [cab-designer-new-failcab](.agents/skills/cab-designer-new-failcab/SKILL.md) | `tool` | APR (5 guide words) and FMECA/FMEA (CEI 812, MIL-STD-1629A, Automobile IPR), Fault database enrichment, AND/OR filtering | [![Security: A — Skills Directory](https://www.skillsdirectory.com/api/skills/cabopen-cab-designer-new-failcab/badge)](https://www.skillsdirectory.com/skills/cabopen-cab-designer-new-failcab) |
+| [cab-designer-new-cabtree](.agents/skills/cab-designer-new-cabtree/SKILL.md) | `tool` | Fault trees (CEI 61025): Top Event, MOCUS minimal cut sets, Birnbaum/Fussell-Vesely | [![Security: A — Skills Directory](https://www.skillsdirectory.com/api/skills/cabopen-cab-designer-new-cabtree/badge)](https://www.skillsdirectory.com/skills/cabopen-cab-designer-new-cabtree) |
+| [cab-designer-new-supercab](.agents/skills/cab-designer-new-supercab/SKILL.md) | `tool` | Markov chains and architectures: transient/stationary solvers, redundancy UDFs | [![Security: A — Skills Directory](https://www.skillsdirectory.com/api/skills/cabopen-cab-designer-new-supercab/badge)](https://www.skillsdirectory.com/skills/cabopen-cab-designer-new-supercab) |
+| [cab-designer-petricab](.agents/skills/cab-designer-petricab/SKILL.md) | `tool` | Stochastic Petri nets: timed discrete-event simulation, mean availability, generators | [![Security: A — Skills Directory](https://www.skillsdirectory.com/api/skills/cabopen-cab-designer-petricab/badge)](https://www.skillsdirectory.com/skills/cabopen-cab-designer-petricab) |
+| [cab-designer-cabmodel](.agents/skills/cab-designer-cabmodel/SKILL.md) | `tool` | Fit reliability/degradation laws to ALT/REX data (MLE, acceleration laws, AIC/BIC, Fisher CIs); neural metamodels | [![Security: A — Skills Directory](https://www.skillsdirectory.com/api/skills/cabopen-cab-designer-cabmodel/badge)](https://www.skillsdirectory.com/skills/cabopen-cab-designer-cabmodel) |
+| [skill-creator](.agents/skills/skill-creator/SKILL.md) | `repo` | Authoring and validating new skills in this repository (contributors only) |  |
 
 Which tool when, and, just as importantly, when *not*, is decided in
 [TOOL-ROUTING.md](TOOL-ROUTING.md). The umbrella dependability skill is the
@@ -185,7 +185,7 @@ presentations behind these skills are © CAB Innovation and are **not**
 redistributed here, maintainers keep working copies locally only. The
 public source of truth is the
 [CAB Designer product page](https://cabinnovation.com/node/391) and the
-[downloads page](https://cabinnovation.com/logiciels/telechargement_logiciels.html).
+[downloads page](https://cabinnovation.com/logiciels/download.html).
 
 ## Contributing
 

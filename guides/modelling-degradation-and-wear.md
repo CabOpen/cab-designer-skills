@@ -135,4 +135,4 @@ Not every ageing story is measured degradation:
 
 Background reading (Wikipedia): [Wear](https://en.wikipedia.org/wiki/Wear), [Tribology](https://en.wikipedia.org/wiki/Tribology), [Fatigue (material)](https://en.wikipedia.org/wiki/Fatigue_(material)), [Paris' law](https://en.wikipedia.org/wiki/Paris%27_law), [Remaining useful life](https://en.wikipedia.org/wiki/Remaining_useful_life), [Prognostics](https://en.wikipedia.org/wiki/Prognostics).
 
-CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/telechargement_logiciels.html), [CAB Designer product page](https://cabinnovation.com/node/391), [CAB Innovation shop](https://www.cabinnovation.com/shop/).
+CAB tools pages: [Engineering tools](https://www.cabinnovation.com/ingenierie/outils), [Software downloads](https://cabinnovation.com/logiciels/download.html), [CAB Designer product page](https://cabinnovation.com/node/391), [CAB Innovation shop](https://www.cabinnovation.com/shop/).

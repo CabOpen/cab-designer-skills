@@ -128,9 +128,13 @@ the same evaluation, plus the column chain that produced them.
 ## References
 
 - Technical note NT-CAB-EXT-2026-006 (MDO external coupling):
-  https://cabinnovation.com/telechargements/notes_techniques/Note_Technique_NT-CAB-EXT-2026-006.pdf
+  https://cabinnovation.com/telechargements/notes_techniques/Technical_Note_NT-CAB-EXT-2026-006_EN.pdf
 - Technical note V3 (Cab Designer suite overview): 
-  https://cabinnovation.com/telechargements/notes_techniques/Note_Technique_CAB_DESIGNER_v3.pdf
-- Downloads page (V3/V4 packages, tech notes): https://cabinnovation.com/logiciels/telechargement_logiciels.html
+  https://cabinnovation.com/telechargements/notes_techniques/Technical_Note_CAB_DESIGNER_v3_EN.pdf
+- Downloads page (V3/V4 packages, tech notes, MDO Interface Kit): https://cabinnovation.com/logiciels/download.html
 - Concept: [`Multidisciplinary design optimization`](https://en.wikipedia.org/wiki/Multidisciplinary_design_optimization),
   [Systems engineering](https://en.wikipedia.org/wiki/Systems_engineering) (Wikipedia)
+
+## MDO Interface Kit (EN): ready-made examples
+
+The [downloads page](https://cabinnovation.com/logiciels/download.html) offers the **MDO Interface Kit** (`Cab_Designer_Interface_Kit_EN.zip`): the NT-CAB-EXT-2026-006 note, a bilingual README, and the four worked Excel examples behind this guide (XFOIL/AVL wing, QPROP propeller, GRIF/Moca-RP constellation, Ouvretaferme market garden). Setup, per the kit README: extract to a simple path without spaces or special characters (e.g. `C:\CabDesigner_Kit\`); put `xfoil.exe`/`avl.exe`/`qprop.exe` beside the workbook or set `pathFolder`; unblock the file (Properties > Unblock); open with Cab Designer active and run an evaluation. Decimal locales matter twice: keep `=SUBSTITUTE(value,",",".")` before `Write`, and on dot-decimal systems replace `=VALUE(SUBSTITUTE(cell,".",","))` after `Read` with `=VALUE(cell)` or `=NUMBERVALUE(cell,".",",")`.

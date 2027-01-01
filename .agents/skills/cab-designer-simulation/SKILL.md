@@ -81,7 +81,12 @@ time `TTF = -LN(RAND())/λ` for an exponential law (§3.1, p. 11).
 - Seeds/reproducibility, parallel draws and any CLI: not documented,
   TODO / Unverified in source; do not promise a reproducible run.
 
+## English technical note (delta)
+
+CAB technical note NT-CAB-OPT-2026-011 ([Technical_Note_CAB_DESIGNER_v3_EN.pdf](https://cabinnovation.com/telechargements/notes_techniques/Technical_Note_CAB_DESIGNER_v3_EN.pdf)) describes the optimisation-to-simulation coupling as adaptive-allocation accelerated stochastic coupling with a claimed 15× to 60× speedup against brute-force Monte Carlo per candidate. The law list and output definitions remain those of the manuals in this skill; treat the speedup range as the vendor's claim, not a measured guarantee for a given workbook.
+
 ## References
+- [references/golden-example.md](references/golden-example.md), one sanitised Monte Carlo distribution example with routing rationale and exit-condition artefact.
 
 - [references/laws-and-outputs.md](references/laws-and-outputs.md), the 20
   law names, output types, named-result conventions and the worked example.

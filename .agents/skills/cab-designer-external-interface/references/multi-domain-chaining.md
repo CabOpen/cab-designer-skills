@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 # Multi-domain (MDO) chaining: NT-CAB-EXT-2026-006
 
 Source: CAB technical note NT-CAB-EXT-2026-006 (4 Nov 2026),
-https://cabinnovation.com/telechargements/notes_techniques/Note_Technique_NT-CAB-EXT-2026-006.pdf
+https://cabinnovation.com/telechargements/notes_techniques/Technical_Note_NT-CAB-EXT-2026-006_EN.pdf
 , extend the V2 manual §5.3 action list for V3 couplings. Full worked
 guide: [optimising across domains](https://github.com/CabOpen/cab-designer-skills/blob/main/guides/optimising-across-domains.md).
 
@@ -49,6 +49,15 @@ Canonical evaluation cycle (§2.1): `Calculation All` → `Delete` →
 - **GRIF constellation** (§5): both flags on; CSV in / XML out;
   10,000 histories per candidate; quantile criterion
   `NORM.INV(0.60; mean, sd) / 122581 h` under a median-cost budget cap.
+## MDO Interface Kit (EN) setup
+
+Download: [Cab_Designer_Interface_Kit_EN.zip](https://cabinnovation.com/telechargements/notes_techniques/Cab_Designer_Interface_Kit_EN.zip) from the [downloads page](https://cabinnovation.com/logiciels/download.html). Kit contents: this note (`interface_kit_readme_fr_en.txt`), the note PDF, and four ready `.xlsx` examples (wing XFOIL/AVL, GRIF/Moca-RP constellation, QPROP propeller, Ouvretaferme market garden). The README's setup steps, which the manual does not state:
+
+1. Extract the whole archive into a simple path with no spaces or special characters (example `C:\CabDesigner_Kit\`).
+2. Place the solver executables (`xfoil.exe`, `avl.exe`, `qprop.exe`, from their official sites) in the same folder as the workbook, or set the `pathFolder` cell.
+3. Unblock the `.xlsm`/`.xlsx` file (Properties > Unblock), open it with Cab Designer active, then run an evaluation or optimisation.
+4. Decimal locales: the examples are configured for French Excel (comma decimal). Before `Write`, `=SUBSTITUTE(value,",",".")` may stay as is. After `Read` on a dot-decimal system, replace `=VALUE(SUBSTITUTE(cell,".",","))` with `=VALUE(cell)` or `=NUMBERVALUE(cell,".",",")` to avoid `#VALUE!` errors or a 1000× scaling error.
+
 - **Hector market garden** (§6): asynchronous exception,
   `External_Application = 0`, PAC-XML import, native Excel
   optimisation/simulation/robust coupling, OCR photo re-import into

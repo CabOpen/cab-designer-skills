@@ -1,5 +1,5 @@
 <!--
--- Copyright (C) 2026 CAB Innovation or its affiliates and Contributors. All rights reserved.
+-- Copyright (C) 2026-2027 CAB Innovation or its affiliates and Contributors. All rights reserved.
 -- SPDX-License-Identifier: Apache-2.0
 -->
 <!doctype html>
@@ -177,12 +177,14 @@ the same evaluation, plus the column chain that produced them.</p>
 <h2>References</h2>
 <ul>
 <li>Technical note NT-CAB-EXT-2026-006 (MDO external coupling):
-  https://cabinnovation.com/telechargements/notes_techniques/Note_Technique_NT-CAB-EXT-2026-006.pdf</li>
+  https://cabinnovation.com/telechargements/notes_techniques/Technical_Note_NT-CAB-EXT-2026-006_EN.pdf</li>
 <li>Technical note V3 (Cab Designer suite overview): 
-  https://cabinnovation.com/telechargements/notes_techniques/Note_Technique_CAB_DESIGNER_v3.pdf</li>
-<li>Downloads page (V3/V4 packages, tech notes): https://cabinnovation.com/logiciels/telechargement_logiciels.html</li>
+  https://cabinnovation.com/telechargements/notes_techniques/Technical_Note_CAB_DESIGNER_v3_EN.pdf</li>
+<li>Downloads page (V3/V4 packages, tech notes, MDO Interface Kit): https://cabinnovation.com/logiciels/download.html</li>
 <li>Concept: <a href="https://en.wikipedia.org/wiki/Multidisciplinary_design_optimization"><code>Multidisciplinary design optimization</code></a>,
   <a href="https://en.wikipedia.org/wiki/Systems_engineering">Systems engineering</a> (Wikipedia)</li>
-</ul></main>
+</ul>
+<h2>MDO Interface Kit (EN): ready-made examples</h2>
+<p>The <a href="https://cabinnovation.com/logiciels/download.html">downloads page</a> offers the <strong>MDO Interface Kit</strong> (<code>Cab_Designer_Interface_Kit_EN.zip</code>): the NT-CAB-EXT-2026-006 note, a bilingual README, and the four worked Excel examples behind this guide (XFOIL/AVL wing, QPROP propeller, GRIF/Moca-RP constellation, Ouvretaferme market garden). Setup, per the kit README: extract to a simple path without spaces or special characters (e.g. <code>C:\CabDesigner_Kit\</code>); put <code>xfoil.exe</code>/<code>avl.exe</code>/<code>qprop.exe</code> beside the workbook or set <code>pathFolder</code>; unblock the file (Properties &gt; Unblock); open with Cab Designer active and run an evaluation. Decimal locales matter twice: keep <code>=SUBSTITUTE(value,",",".")</code> before <code>Write</code>, and on dot-decimal systems replace <code>=VALUE(SUBSTITUTE(cell,".",","))</code> after <code>Read</code> with <code>=VALUE(cell)</code> or <code>=NUMBERVALUE(cell,".",",")</code>.</p></main>
 </body>
 </html>
